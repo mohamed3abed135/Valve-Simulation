@@ -4,12 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#070b14">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Split-Range">
-  <link rel="manifest" href="manifest.json">
-  <link rel="apple-touch-icon" href="icon.png">
-  <link rel="icon" type="image/png" href="icon.png">
   <title>Split-Range Control | Pilot &amp; Main Valve Simulation</title>
   <style>
     /* ==========================================================================
@@ -100,7 +94,6 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      height: 56px;
       background: var(--bg-header);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
@@ -108,7 +101,7 @@
     }
     .header-inner {
       max-width: 1120px;
-      height: 100%;
+      height: 54px;
       margin: 0 auto;
       padding: 0 14px;
       display: flex;
@@ -116,6 +109,43 @@
       justify-content: space-between;
       gap: 10px;
     }
+    /* Tab Navigation Bar inside Sticky Header */
+    .nav-tabs-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 14px 8px;
+    }
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 4px;
+    }
+    .nav-tab {
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .nav-tab.active {
+      background: var(--bg-card);
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+    .nav-tab:active { transform: scale(0.98); }
     .brand {
       display: flex;
       align-items: center;
@@ -335,7 +365,6 @@
       transition: width 0.06s linear;
     }
     .sr-progress-fill.main-active { background: #10b981; }
-    .sr-progress-fill.blocked { background: #f43f5e; }
     .sr-split-marker {
       position: absolute;
       top: 0;
@@ -401,7 +430,7 @@
     .sr-btn.primary { background: #0891b2; border-color: #0891b2; color: #ffffff; }
     .sr-btn.running { background: #d97706; border-color: #d97706; color: #ffffff; }
 
-    /* Valve Cards & Solenoids */
+    /* Valve Cards & Solenoid Row */
     .sr-valves-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -417,7 +446,7 @@
     }
     .sr-valve-card.active-a { border-color: var(--accent-amber); box-shadow: 0 0 12px rgba(245, 158, 11, 0.22); }
     .sr-valve-card.active-b { border-color: var(--accent-emerald); box-shadow: 0 0 12px rgba(16, 185, 129, 0.22); }
-    .sr-valve-card.tripped { border-color: var(--accent-rose); box-shadow: 0 0 12px rgba(244, 63, 94, 0.22); }
+    .sr-valve-card.sov-tripped { border-color: var(--accent-rose); box-shadow: 0 0 12px rgba(244, 63, 94, 0.22); }
     .sr-zs-pill {
       font-size: 9.5px;
       font-weight: 800;
@@ -439,65 +468,62 @@
       background: var(--bg-input);
       text-align: center;
     }
-    .sov-row {
+    .sr-sov-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       margin-top: 8px;
-      padding: 6px 8px;
-      border-radius: 9px;
-      background: var(--bg-input);
-      border: 1px solid var(--border-soft);
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-soft);
     }
-    .sov-info {
+    .sr-sov-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--text-secondary);
+      gap: 5px;
     }
-    .sov-led {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-emerald);
-      box-shadow: 0 0 6px var(--accent-emerald);
-    }
-    .sov-led.off {
-      background: var(--accent-rose);
-      box-shadow: 0 0 6px var(--accent-rose);
-    }
-    .sov-btn {
+    .sr-sov-btn {
       height: 26px;
-      min-width: 64px;
+      min-width: 66px;
       padding: 0 10px;
       border-radius: 7px;
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
       border: 1px solid var(--accent-emerald);
       background: var(--accent-emerald-bg);
       color: var(--accent-emerald);
-      transition: transform 0.1s ease;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
-    .sov-btn:active { transform: scale(0.95); }
-    .sov-btn.off {
+    .sr-sov-btn:active { transform: scale(0.95); }
+    .sr-sov-btn.off {
       border-color: var(--accent-rose);
       background: var(--accent-rose-bg);
       color: var(--accent-rose);
     }
-    .interlock-tag {
+    .sr-sov-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .sr-block-banner {
       margin-top: 6px;
-      padding: 5px 8px;
-      border-radius: 8px;
-      background: var(--accent-rose-bg);
-      border: 1px solid var(--accent-rose);
-      color: var(--accent-rose);
+      padding: 4px 8px;
+      border-radius: 7px;
       font-size: 10.5px;
       font-weight: 800;
       text-align: center;
+      border: 1px solid var(--accent-rose);
+      background: var(--accent-rose-bg);
+      color: var(--accent-rose);
     }
 
     /* P&ID & Curve */
@@ -511,9 +537,6 @@
       border-radius: 12px;
       padding: 6px;
       overflow: hidden;
-    }
-    .svg-clickable {
-      cursor: pointer;
     }
     .sr-flow-grid {
       display: grid;
@@ -566,6 +589,150 @@
       flex-direction: column;
       gap: 8px;
     }
+
+    /* ==========================================================================
+       TAB 2: DIRECT vs. REVERSE PLUG SIMULATOR STYLES
+       ========================================================================== */
+    .vp-grid-main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 900px) {
+      .vp-grid-main { grid-template-columns: 5fr 7fr; }
+    }
+    .vp-seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .vp-seg-btn {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-main);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.35;
+      transition: all 0.15s ease;
+    }
+    .vp-seg-btn small {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .vp-seg-btn.active-cyan {
+      border-color: var(--accent-cyan);
+      background: var(--accent-cyan-bg);
+      color: var(--accent-cyan);
+    }
+    .vp-seg-btn.active-amber {
+      border-color: var(--accent-amber);
+      background: var(--accent-amber-bg);
+      color: var(--accent-amber);
+    }
+    .vp-seg-btn.active-cyan small,
+    .vp-seg-btn.active-amber small {
+      color: inherit;
+      opacity: 0.85;
+    }
+    .vp-air-fail-btn {
+      width: 100%;
+      height: 40px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--accent-rose);
+      background: var(--accent-rose-bg);
+      color: var(--accent-rose);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+    .vp-air-fail-btn.active {
+      background: #e11d48;
+      border-color: #fb7185;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(225, 29, 72, 0.55);
+    }
+    .vp-air-fail-btn:active { transform: scale(0.98); }
+    .vp-telemetry-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .vp-tele-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .vp-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .vp-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+    }
+    .vp-matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 540px;
+    }
+    .vp-matrix-table th {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      font-weight: 800;
+      text-align: start;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .vp-matrix-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+    .vp-matrix-table tbody tr {
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .vp-matrix-table tbody tr:hover {
+      background: var(--bg-elevated);
+    }
+    .vp-matrix-table tbody tr.active-row {
+      background: var(--accent-cyan-bg);
+    }
+    .vp-matrix-table tbody tr.active-row td {
+      color: var(--text-primary);
+      font-weight: 800;
+    }
+    .vp-note-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--accent-cyan);
+      background: var(--accent-cyan-bg);
+      color: var(--text-primary);
+      font-size: 12px;
+      line-height: 1.5;
+    }
   </style>
 </head>
 <body>
@@ -596,10 +763,28 @@
         </button>
       </div>
     </div>
+
+    <!-- Navigation Tab Switcher -->
+    <div class="nav-tabs-wrap">
+      <div class="nav-tabs" role="tablist">
+        <button type="button" id="tab-btn-split" class="nav-tab active" role="tab" aria-selected="true">
+          <span>⚙️</span>
+          <span id="tab-lbl-split">Split-Range Control</span>
+        </button>
+        <button type="button" id="tab-btn-plug" class="nav-tab" role="tab" aria-selected="false">
+          <span>🔧</span>
+          <span id="tab-lbl-plug">Direct vs. Reverse Plug</span>
+        </button>
+      </div>
+    </div>
   </header>
 
   <main class="main-container">
 
+    <!-- ========================================================================
+         TAB 1: SPLIT-RANGE CONTROL SIMULATOR
+         ======================================================================== -->
+    <div id="tab-panel-split" class="stack" style="gap:12px;">
     <!-- Active Phase & Pressure Equalization Banner -->
     <section class="card sr-phase-banner">
       <div class="sr-phase-top">
@@ -692,7 +877,7 @@
           </div>
         </div>
 
-        <!-- Valve A & Valve B Status Cards with Independent ON/OFF Solenoids -->
+        <!-- Valve A & Valve B Status Cards -->
         <div class="sr-valves-grid">
           <div id="sr-card-a" class="sr-valve-card">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
@@ -715,12 +900,13 @@
                 <div id="sr-va-ma" class="num-ltr" style="font-size:16px; font-weight:800; color:var(--text-primary);">4.00 mA</div>
               </div>
             </div>
-            <div class="sov-row">
-              <div class="sov-info">
-                <span id="sr-sova-led" class="sov-led"></span>
-                <span id="sr-sova-lbl">Solenoid SOV-A</span>
-              </div>
-              <button type="button" id="sr-sova-btn" class="sov-btn num-ltr">ON</button>
+            <!-- Solenoid SOV-A Row -->
+            <div class="sr-sov-row">
+              <span id="sr-sov-a-lbl" class="sr-sov-label">Solenoid (SOV-A)</span>
+              <button type="button" id="sr-sov-a-btn" class="sr-sov-btn num-ltr" aria-pressed="true">
+                <span class="sr-sov-dot"></span>
+                <span id="sr-sov-a-state">ON</span>
+              </button>
             </div>
           </div>
 
@@ -745,14 +931,15 @@
                 <div id="sr-vb-ma" class="num-ltr" style="font-size:16px; font-weight:800; color:var(--text-primary);">4.00 mA</div>
               </div>
             </div>
-            <div class="sov-row">
-              <div class="sov-info">
-                <span id="sr-sovb-led" class="sov-led"></span>
-                <span id="sr-sovb-lbl">Solenoid SOV-B</span>
-              </div>
-              <button type="button" id="sr-sovb-btn" class="sov-btn num-ltr">ON</button>
+            <!-- Solenoid SOV-B Row -->
+            <div class="sr-sov-row">
+              <span id="sr-sov-b-lbl" class="sr-sov-label">Solenoid (SOV-B)</span>
+              <button type="button" id="sr-sov-b-btn" class="sr-sov-btn num-ltr" aria-pressed="true">
+                <span class="sr-sov-dot"></span>
+                <span id="sr-sov-b-state">ON</span>
+              </button>
             </div>
-            <div id="sr-vb-interlock-tag" class="interlock-tag hidden">⚠ HIGH ΔP BLOCK — Equalization Required</div>
+            <div id="sr-vb-block-badge" class="sr-block-banner hidden">HIGH ΔP BLOCK</div>
           </div>
         </div>
       </section>
@@ -772,7 +959,7 @@
         </div>
 
         <div class="sr-pid-box" dir="ltr">
-          <svg viewBox="0 0 820 400" style="width:100%; height:auto; display:block;">
+          <svg viewBox="0 0 820 390" style="width:100%; height:auto; display:block;">
             <defs>
               <linearGradient id="srPipeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                 <stop offset="0%" stop-color="#475569"/>
@@ -792,22 +979,17 @@
 
             <!-- Signal Lines -->
             <line x1="410" y1="58" x2="410" y2="96" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3"/>
-            <path d="M 475 36 L 580 36 L 580 282 L 456 282" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
-            <text x="586" y="150" fill="#fbbf24" font-family="monospace" font-size="10" transform="rotate(90, 586, 150)">SPLIT A</text>
+            <path d="M 475 36 L 560 36 L 560 282 L 456 282" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="565" y="150" fill="#fbbf24" font-family="monospace" font-size="10" transform="rotate(90, 565, 150)">SPLIT A</text>
 
-            <!-- PDT-101 & High-ΔP Interlock Line -->
-            <path d="M 110 172 L 110 72 L 195 72" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,2"/>
-            <path d="M 710 172 L 710 72 L 310 72" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,2"/>
-            <path id="sr-svg-interlock-line" d="M 252.5 90 L 252.5 112 L 378 112" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,3"/>
+            <!-- PDT-101 -->
+            <path d="M 110 172 L 110 72 L 220 72" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,2"/>
+            <path d="M 710 172 L 710 72 L 600 72" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,2"/>
+            <!-- High-ΔP Interlock Signal Line (PDT-101 to Main Valve B Actuator) -->
+            <path id="sr-svg-dp-interlock-line" d="M 310 72 L 384 72 L 384 114" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="4,3" opacity="0.55"/>
             <rect x="195" y="54" width="115" height="36" rx="8" fill="#0f172a" stroke="#f43f5e" stroke-width="1.5" id="sr-svg-dp-box"/>
             <text x="252.5" y="69" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9" font-weight="bold">PDT-101 (ΔP)</text>
             <text id="sr-svg-dp-val" x="252.5" y="83" text-anchor="middle" fill="#fb7185" font-family="monospace" font-size="11" font-weight="bold">25.0 bar</text>
-
-            <!-- High ΔP Block Badge on P&ID -->
-            <g id="sr-svg-dp-block-badge" class="hidden">
-              <rect x="238" y="99" width="112" height="20" rx="5" fill="#4c0519" stroke="#f43f5e" stroke-width="1.3"/>
-              <text x="294" y="112" text-anchor="middle" fill="#fda4af" font-family="monospace" font-size="9.5" font-weight="bold">HIGH ΔP BLOCK</text>
-            </g>
 
             <!-- Upstream Pipe -->
             <rect x="20" y="172" width="170" height="26" rx="3" fill="url(#srPipeGrad)" stroke="#475569" stroke-width="1.5"/>
@@ -858,17 +1040,22 @@
 
             <!-- VALVE B (MAIN) -->
             <g transform="translate(410, 185)">
-              <path id="sr-vb-act" d="M -32 -72 C -32 -90, 32 -90, 32 -72 L 32 -60 L -32 -60 Z" fill="url(#srActGrad)" stroke="#10b981" stroke-width="2"/>
+              <path d="M -32 -72 C -32 -90, 32 -90, 32 -72 L 32 -60 L -32 -60 Z" fill="url(#srActGrad)" stroke="#10b981" stroke-width="2"/>
               <rect id="sr-vb-stem" x="-3.5" y="-60" width="7" height="52" fill="#cbd5e1"/>
               <rect x="12" y="-50" width="44" height="22" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
               <text id="sr-svg-vb-ma" x="34" y="-36" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="9.5" font-weight="bold">4.0mA</text>
 
-              <!-- Clickable SOV-B on P&ID -->
-              <g id="sr-svg-sovb-grp" class="svg-clickable">
-                <line x1="56" y1="-39" x2="72" y2="-39" stroke="#94a3b8" stroke-width="1.5"/>
-                <rect id="sr-svg-sovb-rect" x="72" y="-54" width="68" height="30" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.6"/>
-                <text x="106" y="-42" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="8.5" font-weight="bold">SOV-B</text>
-                <text id="sr-svg-sovb-txt" x="106" y="-30" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10" font-weight="bold">ON</text>
+              <!-- Clickable SOV-B Badge -->
+              <g id="sr-svg-sov-b" style="cursor:pointer;" role="button" tabindex="0">
+                <line x1="56" y1="-39" x2="65" y2="-39" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect id="sr-svg-sov-b-rect" x="65" y="-50" width="78" height="22" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+                <text id="sr-svg-sov-b-txt" x="104" y="-36" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="9.5" font-weight="bold">SOV-B: ON</text>
+              </g>
+
+              <!-- High-ΔP Block Tag on Main Valve B -->
+              <g id="sr-svg-dp-block-tag" class="hidden">
+                <rect x="42" y="-84" width="102" height="20" rx="5" fill="#4c0519" stroke="#f43f5e" stroke-width="1.5"/>
+                <text x="93" y="-71" text-anchor="middle" fill="#fda4af" font-family="monospace" font-size="9.5" font-weight="bold">HIGH ΔP BLOCK</text>
               </g>
 
               <polygon id="sr-vb-left" points="-26,-16 0,0 -26,16" fill="#0f172a" stroke="#10b981" stroke-width="2.2"/>
@@ -881,17 +1068,16 @@
 
             <!-- VALVE A (PILOT) -->
             <g transform="translate(410, 326)">
-              <path id="sr-va-act" d="M -24 -56 C -24 -70, 24 -70, 24 -56 L 24 -46 L -24 -46 Z" fill="url(#srActGrad)" stroke="#f59e0b" stroke-width="1.8"/>
+              <path d="M -24 -56 C -24 -70, 24 -70, 24 -56 L 24 -46 L -24 -46 Z" fill="url(#srActGrad)" stroke="#f59e0b" stroke-width="1.8"/>
               <rect id="sr-va-stem" x="-2.5" y="-46" width="5" height="38" fill="#cbd5e1"/>
               <rect x="10" y="-38" width="44" height="20" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1.2"/>
               <text id="sr-svg-va-ma" x="32" y="-25" text-anchor="middle" fill="#fcd34d" font-family="monospace" font-size="9.5" font-weight="bold">4.0mA</text>
 
-              <!-- Clickable SOV-A on P&ID -->
-              <g id="sr-svg-sova-grp" class="svg-clickable">
-                <line x1="54" y1="-28" x2="72" y2="-28" stroke="#94a3b8" stroke-width="1.5"/>
-                <rect id="sr-svg-sova-rect" x="72" y="-43" width="68" height="30" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.6"/>
-                <text x="106" y="-31" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="8.5" font-weight="bold">SOV-A</text>
-                <text id="sr-svg-sova-txt" x="106" y="-19" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10" font-weight="bold">ON</text>
+              <!-- Clickable SOV-A Badge -->
+              <g id="sr-svg-sov-a" style="cursor:pointer;" role="button" tabindex="0">
+                <line x1="54" y1="-28" x2="65" y2="-28" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect id="sr-svg-sov-a-rect" x="65" y="-38" width="78" height="20" rx="5" fill="#064e3b" stroke="#10b981" stroke-width="1.5"/>
+                <text id="sr-svg-sov-a-txt" x="104" y="-25" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="9.5" font-weight="bold">SOV-A: ON</text>
               </g>
 
               <polygon id="sr-va-left" points="-20,-12 0,0 -20,12" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
@@ -1027,20 +1213,396 @@
             <div id="sr-step1-desc" style="color:var(--text-secondary);">Valve A (Pilot) ramps linearly from 0% to 100% to build downstream pressure P2 while Valve B stays closed.</div>
           </div>
           <div class="sr-step-card">
-            <div id="sr-step2-title" style="font-weight:800; color:var(--accent-cyan); margin-bottom:2px;">2. Pressure Equalization &amp; Interlock:</div>
-            <div id="sr-step2-desc" style="color:var(--text-secondary);">Valve A must reach 100% (ΔP ≈ 0 bar) to permit Main Valve B opening. If SOV-A is OFF, High-ΔP blocks Valve B.</div>
+            <div id="sr-step2-title" style="font-weight:800; color:var(--accent-cyan); margin-bottom:2px;">2. Pressure Equalization (at 12.5% OP):</div>
+            <div id="sr-step2-desc" style="color:var(--text-secondary);">Valve A reaches 100% open and P2 equals P1 (ΔP ≈ 0 bar), preventing high-ΔP cavitation or surge.</div>
           </div>
           <div class="sr-step-card">
             <div id="sr-step3-title" style="font-weight:800; color:var(--accent-emerald); margin-bottom:2px;">3. Main Valve Control (12.5% → 100% OP):</div>
-            <div id="sr-step3-desc" style="color:var(--text-secondary);">Valve B (Main) strokes across 0% to 100% when SOV-B is ON and pressure is equalized.</div>
+            <div id="sr-step3-desc" style="color:var(--text-secondary);">Valve B (Main) strokes across 0% to 100% while Valve A remains fully open.</div>
           </div>
         </div>
       </section>
 
     </div>
+    </div> <!-- /#tab-panel-split -->
+
+    <!-- ========================================================================
+         TAB 2: DIRECT PLUG vs. REVERSE PLUG (GLOBE VALVE CUTAWAY)
+         ======================================================================== -->
+    <div id="tab-panel-plug" class="stack hidden" style="gap:12px;">
+
+      <!-- Top Status Banner: Resulting Action & Fail-Safe Mode -->
+      <section class="card sr-phase-banner">
+        <div class="sr-phase-top">
+          <div id="vp-banner-icon" class="sr-phase-icon">🔧</div>
+          <div style="min-width:0; flex:1;">
+            <div id="vp-banner-label" style="font-size:11px; color:var(--text-muted); font-weight:700;">Resulting Control Valve Action &amp; Fail-Safe</div>
+            <div id="vp-banner-title" style="font-size:14.5px; font-weight:800; color:var(--text-primary); margin-top:1px;">Air-to-Close (ATC) — Fail-Open (FO)</div>
+            <div id="vp-banner-desc" style="font-size:12px; color:var(--text-secondary); margin-top:3px; line-height:1.45;">Direct Actuator pushes stem DOWN with air; Direct Plug (above seat) closes when moving DOWN.</div>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; flex-shrink:0;">
+          <span id="vp-badge-action" class="pill-badge amber">ATC (Air-to-Close)</span>
+          <span id="vp-badge-fail" class="pill-badge cyan">Fail-Open (FO)</span>
+          <span id="vp-badge-airfail" class="pill-badge rose hidden">⚠ AIR FAIL (0 psi)</span>
+        </div>
+      </section>
+
+      <!-- Main Row: Left Control Panel + Right Cutaway SVG -->
+      <div class="vp-grid-main">
+
+        <!-- Left Column: Configuration & Instrument Air Control -->
+        <section class="card">
+          <div class="panel-head">
+            <div>
+              <div class="num-ltr" style="font-size:10px; font-weight:800; color:var(--accent-cyan);">CV-201 / TRIM &amp; ACTUATOR</div>
+              <div id="vp-ctrl-title" class="panel-title">Valve Configuration &amp; Air Control</div>
+            </div>
+            <span id="vp-mode-badge" class="pill-badge cyan num-ltr">MAN</span>
+          </div>
+
+          <!-- Plug Type Selector -->
+          <div>
+            <div id="vp-plug-lbl" style="font-size:11.5px; font-weight:800; color:var(--text-secondary);">1. Valve Plug Type (Body Trim):</div>
+            <div class="vp-seg-group">
+              <button type="button" id="vp-plug-direct" class="vp-seg-btn active-amber">
+                <span id="vp-plug-direct-t">Direct Plug (PDTC)</span>
+                <small id="vp-plug-direct-s">Plug ABOVE Seat</small>
+              </button>
+              <button type="button" id="vp-plug-reverse" class="vp-seg-btn">
+                <span id="vp-plug-reverse-t">Reverse Plug (PDTO)</span>
+                <small id="vp-plug-reverse-s">Plug BELOW Seat</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- Actuator / Air Connection Selector -->
+          <div style="margin-top:10px;">
+            <div id="vp-act-lbl" style="font-size:11.5px; font-weight:800; color:var(--text-secondary);">2. Actuator / Air Connection:</div>
+            <div class="vp-seg-group">
+              <button type="button" id="vp-act-direct" class="vp-seg-btn active-cyan">
+                <span id="vp-act-direct-t">Direct Actuator</span>
+                <small id="vp-act-direct-s">Top Air (Extend Down)</small>
+              </button>
+              <button type="button" id="vp-act-reverse" class="vp-seg-btn">
+                <span id="vp-act-reverse-t">Reverse Actuator</span>
+                <small id="vp-act-reverse-s">Bottom Air (Retract Up)</small>
+              </button>
+            </div>
+          </div>
+
+          <!-- Digital Signal & Pneumatic Pressure Screen -->
+          <div class="sr-screen" style="margin-top:12px;">
+            <div style="display:flex; justify-content:space-between; font-size:11px; color:#94a3b8;">
+              <span id="vp-sig-lbl">Control Signal / Instrument Air</span>
+              <span id="vp-ma-val" class="num-ltr" style="color:#38bdf8; font-weight:800;">12.00 mA</span>
+            </div>
+            <div class="sr-op-row" style="margin-bottom:6px;">
+              <div class="num-ltr" style="display:flex; align-items:baseline; gap:4px;">
+                <span id="vp-sig-big" class="sr-op-big">50.0</span>
+                <span style="font-size:18px; font-weight:800; color:#38bdf8;">%</span>
+              </div>
+              <div style="text-align:right;" class="num-ltr">
+                <div id="vp-psi-val" style="font-size:16px; font-weight:800; color:#34d399;">9.0 psi</div>
+                <div id="vp-bar-val" style="font-size:11px; color:#94a3b8;">0.60 bar</div>
+              </div>
+            </div>
+            <input type="range" id="vp-sig-slider" min="0" max="100" step="0.5" value="50" class="sr-slider" dir="ltr">
+            <div class="vp-preset-grid" dir="ltr">
+              <button type="button" class="sr-btn num-ltr vp-preset" data-val="0">0%</button>
+              <button type="button" class="sr-btn num-ltr vp-preset" data-val="25">25%</button>
+              <button type="button" class="sr-btn num-ltr vp-preset" data-val="50">50%</button>
+              <button type="button" class="sr-btn num-ltr vp-preset" data-val="75">75%</button>
+              <button type="button" class="sr-btn num-ltr vp-preset" data-val="100">100%</button>
+              <button type="button" id="vp-auto-btn" class="sr-btn primary">
+                <span id="vp-sweep-icon">▶</span>
+                <span id="vp-sweep-text">Auto</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Air Fail Simulation Button -->
+          <button type="button" id="vp-airfail-btn" class="vp-air-fail-btn">
+            <span>⚡</span>
+            <span id="vp-airfail-txt">Simulate AIR FAIL (0 psi)</span>
+          </button>
+
+          <!-- Live Telemetry Readouts -->
+          <div class="vp-telemetry-grid">
+            <div class="vp-tele-box">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="vp-open-lbl" style="font-size:10.5px; color:var(--text-muted); font-weight:700;">Valve Opening</span>
+                <div style="display:flex; gap:3px;" class="num-ltr">
+                  <span id="vp-zsc" class="sr-zs-pill">ZSC</span>
+                  <span id="vp-zso" class="sr-zs-pill">ZSO</span>
+                </div>
+              </div>
+              <div id="vp-open-val" class="num-ltr" style="font-size:20px; font-weight:800; color:var(--accent-emerald); margin-top:4px;">50.0%</div>
+            </div>
+
+            <div class="vp-tele-box">
+              <div id="vp-stem-lbl" style="font-size:10.5px; color:var(--text-muted); font-weight:700;">Stem Position</div>
+              <div id="vp-stem-val" class="num-ltr" style="font-size:15px; font-weight:800; color:var(--accent-amber); margin-top:6px;">MID (50%)</div>
+            </div>
+
+            <div class="vp-tele-box">
+              <div id="vp-airmode-lbl" style="font-size:10.5px; color:var(--text-muted); font-weight:700;">Air Action</div>
+              <div id="vp-airmode-val" style="font-size:13px; font-weight:800; color:var(--accent-cyan); margin-top:4px;">ATC (Air-to-Close)</div>
+            </div>
+
+            <div class="vp-tele-box">
+              <div id="vp-failsafe-lbl" style="font-size:10.5px; color:var(--text-muted); font-weight:700;">Fail-Safe State</div>
+              <div id="vp-failsafe-val" style="font-size:13px; font-weight:800; color:var(--accent-rose); margin-top:4px;">Fail-Open (FO)</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Column: Detailed Globe Control Valve Cutaway SVG -->
+        <section class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="panel-head" style="flex-wrap:wrap;">
+            <div>
+              <div class="num-ltr" style="font-size:10px; font-weight:800; color:var(--accent-amber);">CROSS-SECTIONAL CUTAWAY — GLOBE CONTROL VALVE</div>
+              <div id="vp-svg-title" class="panel-title">Internal Plug, Seat Ring &amp; Diaphragm Actuator</div>
+            </div>
+            <span id="vp-svg-plug-pill" class="pill-badge amber">Direct Plug (Above Seat)</span>
+          </div>
+
+          <div class="sr-pid-box" dir="ltr">
+            <svg viewBox="0 0 680 560" style="width:100%; height:auto; display:block;">
+              <defs>
+                <linearGradient id="vpMetalBody" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#334155"/>
+                  <stop offset="50%" stop-color="#475569"/>
+                  <stop offset="100%" stop-color="#1e293b"/>
+                </linearGradient>
+                <linearGradient id="vpDomeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#475569"/>
+                  <stop offset="100%" stop-color="#1e293b"/>
+                </linearGradient>
+                <linearGradient id="vpStemGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#94a3b8"/>
+                  <stop offset="50%" stop-color="#f8fafc"/>
+                  <stop offset="100%" stop-color="#64748b"/>
+                </linearGradient>
+                <linearGradient id="vpPlugGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#d97706"/>
+                  <stop offset="50%" stop-color="#fbbf24"/>
+                  <stop offset="100%" stop-color="#b45309"/>
+                </linearGradient>
+                <linearGradient id="vpSeatGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#e2e8f0"/>
+                  <stop offset="100%" stop-color="#64748b"/>
+                </linearGradient>
+              </defs>
+
+              <!-- ================= PNEUMATIC DIAPHRAGM ACTUATOR (TOP) ================= -->
+              <!-- Upper & Lower Casing Shell -->
+              <path d="M 215 110 C 215 36, 465 36, 465 110 L 478 110 L 478 122 L 465 122 C 465 196, 215 196, 215 122 L 202 122 L 202 110 Z"
+                    fill="url(#vpDomeGrad)" stroke="#64748b" stroke-width="2.5"/>
+              <!-- Inner Actuator Cavity -->
+              <path d="M 225 114 C 225 48, 455 48, 455 114 C 455 184, 225 184, 225 114 Z" fill="#0b1120" stroke="#334155" stroke-width="1.5"/>
+
+              <!-- Active Air Chamber Glow (Top for Direct, Bottom for Reverse) -->
+              <path id="vp-air-top" d="M 226 114 C 226 50, 454 50, 454 114 Z" fill="#22d3ee" opacity="0.28"/>
+              <path id="vp-air-bottom" d="M 226 114 C 226 182, 454 182, 454 114 Z" fill="#22d3ee" opacity="0"/>
+
+              <!-- Dynamic Helical Spring Path -->
+              <path id="vp-spring-path" d="" fill="none" stroke="#94a3b8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- Moving Diaphragm & Plate -->
+              <g id="vp-diaphragm-grp" transform="translate(0, 0)">
+                <path d="M 225 114 Q 250 106, 275 114 L 405 114 Q 430 106, 455 114" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                <rect x="275" y="109" width="130" height="10" rx="3" fill="#cbd5e1" stroke="#475569" stroke-width="1.5"/>
+              </g>
+
+              <!-- Top Air / Vent Port -->
+              <rect x="331" y="28" width="18" height="22" rx="2" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+              <!-- Bottom Air / Vent Port (Side of lower dome) -->
+              <rect x="210" y="146" width="20" height="14" rx="2" fill="#475569" stroke="#94a3b8" stroke-width="1.5"/>
+
+              <!-- Instrument Air Supply Routing: DIRECT ACTUATOR (Top Port) -->
+              <g id="vp-pipe-direct">
+                <path d="M 92 78 L 92 38 L 331 38" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="326,38 316,33 316,43" fill="#22d3ee"/>
+                <!-- Bottom Vent Label -->
+                <text x="196" y="157" text-anchor="end" fill="#94a3b8" font-family="monospace" font-size="10" font-weight="bold">VENT</text>
+              </g>
+
+              <!-- Instrument Air Supply Routing: REVERSE ACTUATOR (Bottom Port) -->
+              <g id="vp-pipe-reverse" class="hidden">
+                <path d="M 92 126 L 92 153 L 210 153" fill="none" stroke="#22d3ee" stroke-width="4" stroke-linejoin="round"/>
+                <polygon points="206,153 196,148 196,158" fill="#22d3ee"/>
+                <!-- Top Vent Label -->
+                <text x="340" y="20" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="10" font-weight="bold">VENT</text>
+              </g>
+
+              <!-- Air Supply Pressure Gauge & Callout -->
+              <circle cx="92" cy="102" r="24" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+              <text x="92" y="98" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="8.5" font-weight="bold">AIR</text>
+              <text id="vp-svg-psi" x="92" y="111" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10.5" font-weight="bold">9.0</text>
+              <rect x="20" y="168" width="144" height="36" rx="7" fill="#0f172a" stroke="#22d3ee" stroke-width="1.3"/>
+              <text id="vp-svg-air-lbl" x="92" y="183" text-anchor="middle" fill="#7dd3fc" font-family="monospace" font-size="9.5" font-weight="bold">AIR SUPPLY (3-15 psi)</text>
+              <text id="vp-svg-action-lbl" x="92" y="197" text-anchor="middle" fill="#fbbf24" font-family="monospace" font-size="10" font-weight="bold">ATC / Fail-Open</text>
+
+              <!-- ================= YOKE, SCALE & PACKING BOX (MIDDLE) ================= -->
+              <!-- Open Yoke Legs -->
+              <path d="M 280 184 L 280 302 L 298 302 L 298 186 Z" fill="url(#vpMetalBody)" stroke="#64748b" stroke-width="1.5"/>
+              <path d="M 382 186 L 382 302 L 400 302 L 400 184 Z" fill="url(#vpMetalBody)" stroke="#64748b" stroke-width="1.5"/>
+
+              <!-- Travel Scale Plate on Right Yoke -->
+              <rect x="404" y="218" width="44" height="62" rx="5" fill="#0f172a" stroke="#475569" stroke-width="1.2"/>
+              <line x1="408" y1="230" x2="418" y2="230" stroke="#94a3b8" stroke-width="1.5"/>
+              <line x1="408" y1="249" x2="416" y2="249" stroke="#94a3b8" stroke-width="1.2"/>
+              <line x1="408" y1="268" x2="418" y2="268" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="422" y="233" fill="#cbd5e1" font-family="monospace" font-size="8.5">UP</text>
+              <text x="422" y="271" fill="#cbd5e1" font-family="monospace" font-size="8.5">DN</text>
+
+              <!-- Bonnet & Packing Gland -->
+              <rect x="268" y="302" width="144" height="24" rx="4" fill="url(#vpMetalBody)" stroke="#64748b" stroke-width="1.8"/>
+              <rect x="322" y="294" width="36" height="38" rx="3" fill="#1e293b" stroke="#94a3b8" stroke-width="1.4"/>
+
+              <!-- ================= GLOBE VALVE BODY CUTAWAY (BOTTOM) ================= -->
+              <!-- Outer Cast-Steel Body Silhouette -->
+              <path d="M 108 362 L 128 362 L 128 386 L 210 386 C 235 344, 265 326, 340 326 C 415 326, 445 344, 470 386 L 552 386 L 552 362 L 572 362 L 572 498 L 552 498 L 552 474 L 470 474 C 445 516, 415 534, 340 534 C 265 534, 235 516, 210 474 L 128 474 L 128 498 L 108 498 Z"
+                    fill="url(#vpMetalBody)" stroke="#64748b" stroke-width="2.5"/>
+
+              <!-- Inner Fluid Cavity -->
+              <path d="M 128 398 L 218 398 C 242 358, 270 342, 340 342 C 410 342, 438 358, 462 398 L 552 398 L 552 462 L 462 462 C 438 502, 410 518, 340 518 C 270 518, 242 502, 218 462 L 128 462 Z"
+                    fill="#081224" stroke="#334155" stroke-width="1.5"/>
+
+              <!-- Internal S-Shaped Partition Wall (Bridge) leaving Center Orifice (x=304..376, y=424..438) -->
+              <!-- Left Bridge Wall (routes Inlet under seat) -->
+              <path d="M 218 398 L 258 398 C 272 398, 278 424, 304 424 L 304 438 C 268 438, 262 414, 248 414 L 218 414 Z"
+                    fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+              <!-- Right Bridge Wall (routes Outlet over seat) -->
+              <path d="M 376 424 C 402 424, 408 446, 424 446 L 462 446 L 462 462 L 420 462 C 398 462, 392 438, 376 438 Z"
+                    fill="#334155" stroke="#64748b" stroke-width="1.5"/>
+
+              <!-- Highlighted Metallic SEAT RING (Center Orifice) -->
+              <rect x="296" y="422" width="16" height="18" rx="2" fill="url(#vpSeatGrad)" stroke="#22d3ee" stroke-width="1.6"/>
+              <rect x="368" y="422" width="16" height="18" rx="2" fill="url(#vpSeatGrad)" stroke="#22d3ee" stroke-width="1.6"/>
+
+              <!-- Animated Process Fluid Flow Particles -->
+              <g id="vp-flow-particles"></g>
+
+              <!-- ================= MOVING STEM & PLUG ASSEMBLY ================= -->
+              <g id="vp-stem-assembly" transform="translate(0, 0)">
+                <!-- Main Vertical Stem -->
+                <rect id="vp-stem-rod" x="334" y="119" width="12" height="275" fill="url(#vpStemGrad)" stroke="#475569" stroke-width="1"/>
+                <!-- Travel Indicator Arrow -->
+                <polygon points="346,249 402,249 396,244 402,249 396,254" fill="#fbbf24" stroke="#fbbf24" stroke-width="2"/>
+
+                <!-- DIRECT PLUG (ABOVE SEAT — PDTC): Seated at y=422 when stemDown=1 (dy=+18) -->
+                <g id="vp-plug-direct-svg">
+                  <path d="M 304 374 L 376 374 L 372 396 C 366 406, 356 412, 340 412 C 324 412, 314 406, 308 396 Z"
+                        fill="url(#vpPlugGrad)" stroke="#fde68a" stroke-width="1.8"/>
+                  <rect x="328" y="366" width="24" height="10" rx="2" fill="#f59e0b" stroke="#fde68a" stroke-width="1.2"/>
+                </g>
+
+                <!-- REVERSE PLUG (BELOW SEAT — PDTO): Seated at y=440 when stemDown=0 (dy=-18) -->
+                <g id="vp-plug-reverse-svg" class="hidden">
+                  <!-- Lower Stem Extension passing cleanly through Seat Orifice -->
+                  <rect x="335" y="394" width="10" height="72" fill="url(#vpStemGrad)" stroke="#475569" stroke-width="1"/>
+                  <!-- Inverted Parabolic Plug below Seat -->
+                  <path d="M 308 468 C 314 458, 324 454, 340 454 C 356 454, 366 458, 372 468 L 376 488 L 304 488 Z"
+                        fill="url(#vpPlugGrad)" stroke="#fde68a" stroke-width="1.8"/>
+                </g>
+              </g>
+
+              <!-- Inlet / Outlet Flow Direction Labels -->
+              <text id="vp-svg-inlet-lbl" x="62" y="426" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-size="12" font-weight="bold">INLET</text>
+              <polygon points="94,432 80,425 80,439" fill="#38bdf8"/>
+              <text id="vp-svg-outlet-lbl" x="622" y="426" text-anchor="middle" fill="#34d399" font-family="sans-serif" font-size="12" font-weight="bold">OUTLET</text>
+              <polygon points="602,432 588,425 588,439" fill="#34d399"/>
+
+              <!-- ================= ENGINEERING CALLOUT LABELS ================= -->
+              <g font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#cbd5e1">
+                <!-- Diaphragm -->
+                <line x1="455" y1="114" x2="515" y2="92" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+                <text id="vp-lbl-diaphragm" x="520" y="95" fill="#7dd3fc">DIAPHRAGM</text>
+
+                <!-- Spring -->
+                <line x1="390" y1="150" x2="515" y2="148" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+                <text id="vp-lbl-spring" x="520" y="151" fill="#cbd5e1">SPRING</text>
+
+                <!-- Stem -->
+                <line x1="346" y1="212" x2="515" y2="212" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+                <text id="vp-lbl-stem" x="520" y="215" fill="#e2e8f0">VALVE STEM</text>
+
+                <!-- Seat Ring -->
+                <line x1="384" y1="430" x2="490" y2="352" stroke="#22d3ee" stroke-width="1.2" stroke-dasharray="3,2"/>
+                <text id="vp-lbl-seat" x="495" y="355" fill="#22d3ee">SEAT RING</text>
+
+                <!-- Plug Callout -->
+                <line x1="372" y1="478" x2="485" y2="522" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3,2"/>
+                <text id="vp-lbl-plug-callout" x="490" y="525" fill="#fbbf24">DIRECT PLUG (ABOVE)</text>
+              </g>
+            </svg>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Bottom Row: Interactive 4-Combination Matrix & Field Note -->
+      <section class="card">
+        <div class="panel-head">
+          <div>
+            <div class="num-ltr" style="font-size:10px; font-weight:800; color:var(--accent-cyan);">ENGINEERING COMBINATION MATRIX</div>
+            <div id="vp-matrix-title" class="panel-title">All 4 Actuator &amp; Plug Combinations (Click any row to simulate)</div>
+          </div>
+        </div>
+
+        <div class="vp-table-wrap">
+          <table class="vp-matrix-table">
+            <thead>
+              <tr>
+                <th id="vp-th-act">Actuator (Air Port)</th>
+                <th id="vp-th-plug">Plug Type (Trim)</th>
+                <th id="vp-th-action">Air Action</th>
+                <th id="vp-th-fail">Fail-Safe Mode</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr id="vp-row-dd" data-act="direct" data-plug="direct" class="active-row">
+                <td id="vp-r1-act">Direct Actuator (Top Air)</td>
+                <td id="vp-r1-plug">Direct Plug (PDTC — Above Seat)</td>
+                <td><span class="pill-badge amber">ATC (Air-to-Close)</span></td>
+                <td><span class="pill-badge cyan">Fail-Open (FO)</span></td>
+              </tr>
+              <tr id="vp-row-dr" data-act="direct" data-plug="reverse">
+                <td id="vp-r2-act">Direct Actuator (Top Air)</td>
+                <td id="vp-r2-plug">Reverse Plug (PDTO — Below Seat)</td>
+                <td><span class="pill-badge emerald">ATO (Air-to-Open)</span></td>
+                <td><span class="pill-badge rose">Fail-Close (FC)</span></td>
+              </tr>
+              <tr id="vp-row-rd" data-act="reverse" data-plug="direct">
+                <td id="vp-r3-act">Reverse Actuator (Bottom Air)</td>
+                <td id="vp-r3-plug">Direct Plug (PDTC — Above Seat)</td>
+                <td><span class="pill-badge emerald">ATO (Air-to-Open)</span></td>
+                <td><span class="pill-badge rose">Fail-Close (FC)</span></td>
+              </tr>
+              <tr id="vp-row-rr" data-act="reverse" data-plug="reverse">
+                <td id="vp-r4-act">Reverse Actuator (Bottom Air)</td>
+                <td id="vp-r4-plug">Reverse Plug (PDTO — Below Seat)</td>
+                <td><span class="pill-badge amber">ATC (Air-to-Close)</span></td>
+                <td><span class="pill-badge cyan">Fail-Open (FO)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="vp-field-note" class="vp-note-box">
+          <strong>Field Engineering Tip:</strong> Combining a <strong>Direct Actuator (Top Air)</strong> with a <strong>Reverse Plug (PDTO)</strong> achieves <strong>Fail-Close (FC)</strong> action without needing a sliding stem O-ring seal inside the lower actuator casing—simplifying maintenance and eliminating air leaks.
+        </div>
+      </section>
+
+    </div> <!-- /#tab-panel-plug -->
   </main>
 
   <script>
+    /* ==========================================================================
+       2. BILINGUAL DICTIONARY (EN / AR)
+       ========================================================================== */
     const I18N = {
       en: {
         langBtn: 'عربي',
@@ -1057,9 +1619,8 @@
         srVbTitle: 'Valve B (Main)',
         srOpenLbl: 'Opening',
         srSigLbl: 'Signal',
-        srSovALbl: 'Solenoid SOV-A',
-        srSovBLbl: 'Solenoid SOV-B',
-        srInterlockTag: '⚠ HIGH ΔP BLOCK — Equalization Required',
+        srSovALbl: 'Solenoid (SOV-A)',
+        srSovBLbl: 'Solenoid (SOV-B)',
         srPidTitle: 'Interactive P&ID Process Mimic Diagram',
         srUpstreamSvg: 'Upstream Header',
         srDownstreamSvg: 'Downstream Header',
@@ -1082,25 +1643,83 @@
         srP1InHint: 'Inlet header pressure before valves',
         srStep1Title: (s) => `1. Pilot Ramp Phase (0% → ${s}% OP):`,
         srStep1Desc: 'Valve A (Pilot) ramps linearly from 0% to 100% to build downstream pressure P2 while Valve B stays closed.',
-        srStep2Title: (s) => `2. Pressure Equalization & Interlock (${s}% OP):`,
-        srStep2Desc: 'Valve A must reach 100% (ΔP ≈ 0 bar) to permit Main Valve B opening. If SOV-A is OFF, High-ΔP blocks Valve B.',
+        srStep2Title: (s) => `2. Pressure Equalization (at ${s}% OP):`,
+        srStep2Desc: 'Valve A reaches 100% open and P2 equals P1 (ΔP ≈ 0 bar), preventing high-ΔP cavitation or surge.',
         srStep3Title: (s) => `3. Main Valve Control (${s}% → 100% OP):`,
-        srStep3Desc: 'Valve B (Main) strokes across 0% to 100% when SOV-B is ON and pressure is equalized.',
+        srStep3Desc: 'Valve B (Main) strokes across 0% to 100% while Valve A remains fully open.',
         srClosedTitle: 'System Fully Closed (0% OP)',
         srClosedDesc: 'Controller output at 0% — Both Pilot Valve A and Main Valve B are fully closed; ΔP is at maximum.',
-        srSovAOffTitle: 'Pilot Blocked (SOV-A OFF) — High-ΔP Interlock Active',
-        srSovAOffDesc: (dp) => `SOV-A is OFF — Pilot Valve A cannot open and ΔP remains ${dp} bar. Main Valve B is interlocked closed regardless of OP%.`,
-        srSovBOffTitle: 'Main Valve Tripped (SOV-B OFF)',
-        srSovBOffDesc: 'Pressure is equalized via Pilot Valve A (100%), but Main Valve B is held closed at 0% because SOV-B is OFF.',
         srPilotTitle: (s) => `Phase 1: Pilot Opening & Pressurization (0% – ${s}%)`,
         srPilotDesc: (vA) => `Valve A (Pilot) is ${vA}% open to build downstream pressure P2 while Valve B stays closed.`,
         srEqTitle: (s) => `Equalization Milestone Reached (${s}% OP)`,
         srEqDesc: 'Valve A is 100% open and P2 equals P1 (ΔP = 0 bar). Main Valve B is balanced and ready to open.',
         srMainTitle: (s) => `Phase 2: Main Valve Control (${s}% – 100% OP)`,
         srMainDesc: (vB) => `Pressure equalized & Valve A at 100%. Main Valve B is modulating at ${vB}% across its stroke.`,
+        srSovBothOffTitle: 'Solenoid Override: SOV-A & SOV-B OFF',
+        srSovBothOffDesc: 'Both SOV-A and SOV-B are de-energized (OFF) — Pilot Valve A and Main Valve B are forced closed (0%).',
+        srSovAOffTitle: 'Solenoid Override: SOV-A OFF (Pilot Forced Closed)',
+        srSovAOffDesc: 'SOV-A is de-energized (OFF) — Pilot Valve A is forced closed (0%) regardless of controller OP.',
+        srSovBOffTitle: 'Solenoid Override: SOV-B OFF (Main Forced Closed)',
+        srSovBOffDesc: 'SOV-B is de-energized (OFF) — Main Valve B is forced closed (0%) regardless of controller OP.',
+        srMainBlockedTitle: 'Main Valve B Blocked — High ΔP (Pilot SOV-A OFF)',
+        srMainBlockedDesc: 'Pilot SOV-A is OFF so pressure is NOT equalized (ΔP remains at maximum). Main Valve B is interlocked closed (0%) regardless of Master OP%.',
+        srPilotBlockedTitle: 'Pilot Valve A Blocked — SOV-A OFF (No Equalization)',
+        srPilotBlockedDesc: 'Pilot SOV-A is de-energized (OFF) — Pilot Valve A cannot open to build P2, so ΔP remains at maximum.',
+        srSovBOffMainTitle: 'Pressure Equalized — Main Valve B Held Closed (SOV-B OFF)',
+        srSovBOffMainDesc: 'Pilot Valve A has equalized pressure (ΔP = 0.0 bar), but Main Valve B is forced closed (0%) because SOV-B is OFF.',
+        srVbHighDpBlock: 'HIGH ΔP BLOCK',
+        srVbSovBOff: 'SOV-B OFF',
         srEqDone: 'Pressure Equalized (ΔP = 0.0 bar)',
         srEqClosed: (dp) => `Pressure Not Equalized (ΔP = ${dp} bar)`,
-        srEqProg: (dp) => `Equalizing Pressure (ΔP = ${dp} bar)`
+        srEqProg: (dp) => `Equalizing Pressure (ΔP = ${dp} bar)`,
+        /* Tab Switcher & Tab 2 Strings (EN) */
+        tabSplit: 'Split-Range Control',
+        tabPlug: 'Direct vs. Reverse Plug',
+        vpBannerLbl: 'Resulting Control Valve Action & Fail-Safe',
+        vpCtrlTitle: 'Valve Configuration & Air Control',
+        vpPlugLbl: '1. Valve Plug Type (Body Trim):',
+        vpPlugDirectT: 'Direct Plug (PDTC)',
+        vpPlugDirectS: 'Plug ABOVE Seat',
+        vpPlugReverseT: 'Reverse Plug (PDTO)',
+        vpPlugReverseS: 'Plug BELOW Seat',
+        vpActLbl: '2. Actuator / Air Connection:',
+        vpActDirectT: 'Direct Actuator',
+        vpActDirectS: 'Top Air (Extend Down)',
+        vpActReverseT: 'Reverse Actuator',
+        vpActReverseS: 'Bottom Air (Retract Up)',
+        vpSigLbl: 'Control Signal / Instrument Air',
+        vpAirFailOn: 'AIR FAIL ACTIVE — Restore Air',
+        vpAirFailOff: 'Simulate AIR FAIL (0 psi)',
+        vpOpenLbl: 'Valve Opening',
+        vpStemLbl: 'Stem Position',
+        vpAirModeLbl: 'Air Action',
+        vpFailSafeLbl: 'Fail-Safe State',
+        vpSvgTitle: 'Internal Plug, Seat Ring & Diaphragm Actuator',
+        vpSvgInlet: 'INLET',
+        vpSvgOutlet: 'OUTLET',
+        vpLblDiaphragm: 'DIAPHRAGM',
+        vpLblSpring: 'SPRING',
+        vpLblStem: 'VALVE STEM',
+        vpLblSeat: 'SEAT RING',
+        vpPlugCalloutDirect: 'DIRECT PLUG (ABOVE SEAT)',
+        vpPlugCalloutReverse: 'REVERSE PLUG (BELOW SEAT)',
+        vpPlugPillDirect: 'Direct Plug (Above Seat)',
+        vpPlugPillReverse: 'Reverse Plug (Below Seat)',
+        vpActionATC: 'ATC (Air-to-Close)',
+        vpActionATO: 'ATO (Air-to-Open)',
+        vpFailFO: 'Fail-Open (FO)',
+        vpFailFC: 'Fail-Close (FC)',
+        vpDescDD: 'Direct Actuator pushes stem DOWN with air; Direct Plug (above seat) closes when moving DOWN.',
+        vpDescDR: 'Direct Actuator pushes stem DOWN with air; Reverse Plug (below seat) opens when moving DOWN.',
+        vpDescRD: 'Reverse Actuator pulls stem UP with air; Direct Plug (above seat) opens when moving UP.',
+        vpDescRR: 'Reverse Actuator pulls stem UP with air; Reverse Plug (below seat) closes when moving UP.',
+        vpDescAirFail: (fs) => `Instrument air supply lost (0 psi)! The spring forces the valve fully to its ${fs} position.`,
+        vpMatrixTitle: 'All 4 Actuator & Plug Combinations (Click any row to simulate)',
+        vpThAct: 'Actuator (Air Port)',
+        vpThPlug: 'Plug Type (Trim)',
+        vpThAction: 'Air Action',
+        vpThFail: 'Fail-Safe Mode',
+        vpFieldNote: 'Field Engineering Tip: Combining a Direct Actuator (Top Air) with a Reverse Plug (PDTO) achieves Fail-Close (FC) action without needing a bottom stem seal inside the actuator casing—making maintenance easier and preventing air leaks.'
       },
       ar: {
         langBtn: 'EN',
@@ -1117,9 +1736,8 @@
         srVbTitle: 'بلف B (Main)',
         srOpenLbl: 'نسبة الفتح',
         srSigLbl: 'الإشارة',
-        srSovALbl: 'سولونويد SOV-A',
-        srSovBLbl: 'سولونويد SOV-B',
-        srInterlockTag: '⚠ منع فتح الرئيسي (High ΔP) — يلزم معادلة الضغط',
+        srSovALbl: 'سولونويد (SOV-A)',
+        srSovBLbl: 'سولونويد (SOV-B)',
         srPidTitle: 'المخطط التفاعلي للدائرة (P&ID)',
         srUpstreamSvg: 'خط الدخول (Upstream)',
         srDownstreamSvg: 'خط الخروج (Downstream)',
@@ -1142,28 +1760,89 @@
         srP1InHint: 'الضغط قبل البلوف (Upstream)',
         srStep1Title: (s) => `1. مرحلة البايلوت (0% → ${s}% OP):`,
         srStep1Desc: 'يفتح بلف A (Pilot) من 0% إلى 100% لرفع الضغط الخلفي P2 تدريجياً بينما يظل البلف الرئيسي B مغلقاً.',
-        srStep2Title: (s) => `2. معادلة الضغط والإنترلوك (عند ${s}% OP):`,
-        srStep2Desc: 'لا يسمح بفتح الرئيسي B إلا بعد وصول البايلوت 100% (ΔP ≈ 0). عند فصل SOV-A يمنع فرق الضغط العالي فتح الرئيسي.',
+        srStep2Title: (s) => `2. معادلة الضغط (عند ${s}% OP):`,
+        srStep2Desc: 'يصبح بلف A مفتوحاً 100% ويتساوى الضغط P2 مع P1 (ΔP ≈ 0) لحماية البلف الرئيسي عند الفتح.',
         srStep3Title: (s) => `3. فتح البلف الرئيسي (${s}% → 100% OP):`,
-        srStep3Desc: 'يبدأ بلف B (Main) في الفتح من 0% إلى 100% بشرط تشغيل SOV-B ومعادلة الضغط بالكامل.',
+        srStep3Desc: 'يبدأ بلف B (Main) في الفتح على كامل مداه من 0% إلى 100% مع بقاء بلف A مفتوحاً بالكامل.',
         srClosedTitle: 'وضع الإغلاق الكامل (System Closed)',
         srClosedDesc: 'إشارة التحكم 0% — كلا البلفين (Pilot A و Main B) في وضع الإغلاق التام وفرق الضغط ΔP عند أقصى قيمة.',
-        srSovAOffTitle: 'البايلوت مغلق (SOV-A OFF) — إنترلوك فرق الضغط العالي مفعل',
-        srSovAOffDesc: (dp) => `سولونويد SOV-A مفصول — البايلوت مغلق وفرق الضغط ΔP = ${dp} bar. البلف الرئيسي ممنوع من الفتح مهما زادت إشارة OP%.`,
-        srSovBOffTitle: 'البلف الرئيسي مفصول (SOV-B OFF)',
-        srSovBOffDesc: 'تمت معادلة الضغط وبلف البايلوت مفتوح 100%، لكن البلف الرئيسي B مغلق عند 0% بسبب فصل سولونويد SOV-B.',
         srPilotTitle: (s) => `مرحلة فتح البايلوت وبناء الضغط (0% – ${s}%)`,
         srPilotDesc: (vA) => `بلف A (Pilot) مفتوح بنسبة ${vA}% لرفع الضغط الخلفي P2 تدريجياً بينما بلف B مغلق.`,
         srEqTitle: (s) => `نقطة معادلة الضغط الكاملة (${s}% OP)`,
         srEqDesc: 'وصل بلف A إلى 100% وتساوى الضغط P2 مع P1 (ΔP = 0 bar). النظام جاهز لفتح البلف الرئيسي بأمان.',
         srMainTitle: (s) => `مرحلة تشغيل البلف الرئيسي (${s}% – 100% OP)`,
         srMainDesc: (vB) => `تمت معادلة الضغط وبلف A مفتوح 100%. الآن بلف B (Main) يفتح بنسبة ${vB}%.`,
+        srSovBothOffTitle: 'فصل السولونويد: SOV-A و SOV-B مغلقان (OFF)',
+        srSovBothOffDesc: 'تم فصل السولونويد SOV-A و SOV-B — بلف البايلوت A والبلف الرئيسي B في وضع الإغلاق الإجباري (0%).',
+        srSovAOffTitle: 'فصل السولونويد: SOV-A مغلق (OFF)',
+        srSovAOffDesc: 'سولونويد SOV-A في وضع OFF — بلف البايلوت A مجبر على الإغلاق (0%) بغض النظر عن إشارة التحكم.',
+        srSovBOffTitle: 'فصل السولونويد: SOV-B مغلق (OFF)',
+        srSovBOffDesc: 'سولونويد SOV-B في وضع OFF — البلف الرئيسي B مجبر على الإغلاق (0%) بغض النظر عن إشارة التحكم.',
+        srMainBlockedTitle: 'البلف الرئيسي B ممنوع من الفتح — فرق الضغط ΔP عالي (سولينويد البايلوت مغلق)',
+        srMainBlockedDesc: 'سولينويد البايلوت SOV-A مغلق ولم تتم معادلة الضغط (ΔP عند أقصى قيمة)، لذلك يمنع الـ Interlock فتح البلف الرئيسي B مهما زادت إشارة التحكم OP%.',
+        srPilotBlockedTitle: 'بلف البايلوت A مغلق (SOV-A OFF) — لا توجد معادلة ضغط',
+        srPilotBlockedDesc: 'سولينويد البايلوت SOV-A في وضع OFF — لا يمكن فتح البايلوت لرفع P2 ويظل فرق الضغط ΔP عند أقصى قيمة.',
+        srSovBOffMainTitle: 'تمت معادلة الضغط — البلف الرئيسي B مغلق بسبب SOV-B OFF',
+        srSovBOffMainDesc: 'قام البايلوت A بمعادلة الضغط بالكامل (ΔP = 0.0 bar)، لكن البلف الرئيسي B مجبر على الإغلاق (0%) لأن SOV-B في وضع OFF.',
+        srVbHighDpBlock: 'ممنوع الفتح (ΔP عالي)',
+        srVbSovBOff: 'SOV-B مغلق',
         srEqDone: 'تمت معادلة الضغط (ΔP = 0.0 bar)',
         srEqClosed: (dp) => `فرق الضغط غير متعادل (ΔP = ${dp} bar)`,
-        srEqProg: (dp) => `جاري معادلة الضغط (ΔP = ${dp} bar)`
+        srEqProg: (dp) => `جاري معادلة الضغط (ΔP = ${dp} bar)`,
+        /* Tab Switcher & Tab 2 Strings (AR) */
+        tabSplit: 'محاكاة Split-Range',
+        tabPlug: 'البلف العادي والـ Reverse Plug',
+        vpBannerLbl: 'محصلة تشغيل البلف ووضع الأمان (Fail-Safe)',
+        vpCtrlTitle: 'إعدادات البلف والتحكم في هواء التشغيل',
+        vpPlugLbl: '1. نوع البلاج داخل البلف (Plug Type):',
+        vpPlugDirectT: 'بلاج عادي (Direct PDTC)',
+        vpPlugDirectS: 'البلاج أعلى السيت (Above Seat)',
+        vpPlugReverseT: 'بلاج معكوس (Reverse PDTO)',
+        vpPlugReverseS: 'البلاج أسفل السيت (Below Seat)',
+        vpActLbl: '2. توصيل الهواء / نوع المشغل (Actuator):',
+        vpActDirectT: 'مشغل عادي (Direct)',
+        vpActDirectS: 'هواء من الأعلى (يدفع لتحت)',
+        vpActReverseT: 'مشغل معكوس (Reverse)',
+        vpActReverseS: 'هواء من الأسفل (يرفع لفوق)',
+        vpSigLbl: 'إشارة التحكم / ضغط هواء التشغيل',
+        vpAirFailOn: 'الهواء مقطوع (0 psi) — استعادة الهواء',
+        vpAirFailOff: 'محاكاة انقطاع الهواء (AIR FAIL)',
+        vpOpenLbl: 'نسبة فتح البلف',
+        vpStemLbl: 'وضع العمود (Stem)',
+        vpAirModeLbl: 'تأثير الهواء',
+        vpFailSafeLbl: 'وضع انقطاع الهواء',
+        vpSvgTitle: 'مقطع عرضي كامل للبلف (البلاج والسيت والمشغل)',
+        vpSvgInlet: 'دخول (INLET)',
+        vpSvgOutlet: 'خروج (OUTLET)',
+        vpLblDiaphragm: 'الحجاب (DIAPHRAGM)',
+        vpLblSpring: 'السوستة (SPRING)',
+        vpLblStem: 'العمود (STEM)',
+        vpLblSeat: 'السيت (SEAT RING)',
+        vpPlugCalloutDirect: 'بلاج عادي (أعلى السيت)',
+        vpPlugCalloutReverse: 'بلاج معكوس (أسفل السيت)',
+        vpPlugPillDirect: 'بلاج عادي (أعلى السيت)',
+        vpPlugPillReverse: 'بلاج معكوس (أسفل السيت)',
+        vpActionATC: 'هواء للغلق (ATC)',
+        vpActionATO: 'هواء للفتح (ATO)',
+        vpFailFO: 'يفتح عند الفشل (Fail-Open)',
+        vpFailFC: 'يقفل عند الفشل (Fail-Close)',
+        vpDescDD: 'المشغل العادي (هواء من الأعلى) يدفع العمود لأسفل؛ والبلاج العادي (فوق السيت) يغلق عند النزول.',
+        vpDescDR: 'المشغل العادي (هواء من الأعلى) يدفع العمود لأسفل؛ والبلاج المعكوس (تحت السيت) يفتح عند النزول.',
+        vpDescRD: 'المشغل المعكوس (هواء من الأسفل) يرفع العمود لأعلى؛ والبلاج العادي (فوق السيت) يفتح عند الصعود.',
+        vpDescRR: 'المشغل المعكوس (هواء من الأسفل) يرفع العمود لأعلى؛ والبلاج المعكوس (تحت السيت) يغلق عند الصعود.',
+        vpDescAirFail: (fs) => `انقطع هواء التشغيل (0 psi)! السوستة تدفع البلف بالكامل إلى وضع الأمان (${fs}).`,
+        vpMatrixTitle: 'جدول الـ 4 حالات للمشغل والبلاج (اضغط على أي صف لتجربته)',
+        vpThAct: 'المشغل (توصيل الهواء)',
+        vpThPlug: 'نوع البلاج (Plug)',
+        vpThAction: 'تأثير الهواء',
+        vpThFail: 'وضع الأمان (Fail-Safe)',
+        vpFieldNote: 'ملاحظة هندسية من الموقع: استخدام مشغل عادي (هواء من الأعلى) مع Reverse Plug يعطيك Fail-Close (FC) بدون الحاجة لـ O-ring/Seal على العمود أسفل الـ Actuator، مما يسهل الصيانة ويمنع تسريب الهواء.'
       }
     };
 
+    /* ==========================================================================
+       3. APPLICATION STATE
+       ========================================================================== */
     const srState = {
       lang: 'en',
       theme: 'dark',
@@ -1178,54 +1857,68 @@
       isDraggingChart: false
     };
 
+    const vpState = {
+      activeTab: 'split',
+      plugType: 'direct',     // 'direct' (PDTC) | 'reverse' (PDTO)
+      actuatorType: 'direct', // 'direct' (Top Air) | 'reverse' (Bottom Air)
+      signal: 50.0,
+      airFail: false,
+      autoSweep: false,
+      sweepDir: 1,
+      currentStemDown: 0.5,   // 0 = fully UP, 1 = fully DOWN
+      particles: []
+    };
+
     const setText = (id, text) => {
       const el = document.getElementById(id);
       if (el) el.textContent = text;
     };
 
-    function srCalc(op, split, p1, sovA, sovB) {
+    /* ==========================================================================
+       4. SPLIT-RANGE, SOLENOID & HIGH-ΔP INTERLOCK CALCULATION
+       ========================================================================== */
+    function srCalc(op, split, p1, sovA = srState.sovA, sovB = srState.sovB) {
       const safeSplit = Math.max(1, Math.min(90, split));
       const clampedOp = Math.max(0, Math.min(100, op));
 
-      const cmdValveAPct = clampedOp <= safeSplit ? (clampedOp / safeSplit) * 100 : 100;
-      const cmdValveBPct = clampedOp <= safeSplit ? 0 : ((clampedOp - safeSplit) / (100 - safeSplit)) * 100;
+      // Raw split-range commands from controller OP
+      const valveACmd = clampedOp <= safeSplit ? (clampedOp / safeSplit) * 100 : 100;
+      const valveBCmd = clampedOp <= safeSplit ? 0 : ((clampedOp - safeSplit) / (100 - safeSplit)) * 100;
 
-      const masterMa = 4 + (clampedOp / 100) * 16;
-      const valveAMa = 4 + (cmdValveAPct / 100) * 16;
-      const valveBMa = 4 + (cmdValveBPct / 100) * 16;
+      // Valve A actual opening depends on SOV-A
+      const valveAPct = sovA ? valveACmd : 0;
 
-      // Actual Pilot Valve A opening
-      const valveAPct = sovA ? cmdValveAPct : 0;
-
-      // Downstream pressure builds ONLY when Pilot Valve A actually opens
+      // Pressure equalization strictly depends on ACTUAL Valve A opening
       const eqRatio = valveAPct / 100;
       const p2 = p1 * eqRatio;
       const dp = Math.max(0, p1 - p2);
-      const isEqualized = dp <= 0.05;
 
-      // High-ΔP Interlock blocks Main Valve B if pressure is not equalized
-      const dpBlocked = cmdValveBPct > 0.05 && !isEqualized;
-      const sovBBlocked = cmdValveBPct > 0.05 && isEqualized && !sovB;
+      // High-ΔP Interlock: Main Valve B cannot open unless pressure is equalized
+      const isMainBlockedByDp = (valveBCmd > 0) && (!sovA || dp > 0.05);
+      const valveBPct = (!sovB || isMainBlockedByDp) ? 0 : valveBCmd;
 
-      // Actual Main Valve B opening
-      const valveBPct = (sovB && isEqualized) ? cmdValveBPct : 0;
+      // 4–20 mA readouts (master shows OP; valves reflect actual opening / 4.00 mA when closed/blocked)
+      const masterMa = 4 + (clampedOp / 100) * 16;
+      const valveAMa = 4 + (valveAPct / 100) * 16;
+      const valveBMa = 4 + (valveBPct / 100) * 16;
 
+      // Flows use actual valve positions
       const pilotFlow = (valveAPct / 100) * 15.0;
       const mainFlow = (valveBPct / 100) * 185.0;
 
       return {
         op: clampedOp,
+        valveACmd,
+        valveBCmd,
         valveAPct,
         valveBPct,
+        isMainBlockedByDp,
         masterMa,
         valveAMa,
         valveBMa,
         eqRatio,
         p2,
         dp,
-        isEqualized,
-        dpBlocked,
-        sovBBlocked,
         pilotFlow,
         mainFlow,
         totalFlow: pilotFlow + mainFlow
@@ -1292,9 +1985,8 @@
       setText('sr-vb-open-lbl', t.srOpenLbl);
       setText('sr-va-sig-lbl', t.srSigLbl);
       setText('sr-vb-sig-lbl', t.srSigLbl);
-      setText('sr-sova-lbl', t.srSovALbl);
-      setText('sr-sovb-lbl', t.srSovBLbl);
-      setText('sr-vb-interlock-tag', t.srInterlockTag);
+      setText('sr-sov-a-lbl', t.srSovALbl);
+      setText('sr-sov-b-lbl', t.srSovBLbl);
       setText('sr-pid-title', t.srPidTitle);
       setText('sr-svg-upstream-lbl', t.srUpstreamSvg);
       setText('sr-svg-downstream-lbl', t.srDownstreamSvg);
@@ -1320,28 +2012,73 @@
       setText('sr-step2-desc', t.srStep2Desc);
       setText('sr-step3-desc', t.srStep3Desc);
 
+      /* Tab Switcher & Tab 2 Translations */
+      setText('tab-lbl-split', t.tabSplit);
+      setText('tab-lbl-plug', t.tabPlug);
+      setText('vp-banner-label', t.vpBannerLbl);
+      setText('vp-ctrl-title', t.vpCtrlTitle);
+      setText('vp-plug-lbl', t.vpPlugLbl);
+      setText('vp-plug-direct-t', t.vpPlugDirectT);
+      setText('vp-plug-direct-s', t.vpPlugDirectS);
+      setText('vp-plug-reverse-t', t.vpPlugReverseT);
+      setText('vp-plug-reverse-s', t.vpPlugReverseS);
+      setText('vp-act-lbl', t.vpActLbl);
+      setText('vp-act-direct-t', t.vpActDirectT);
+      setText('vp-act-direct-s', t.vpActDirectS);
+      setText('vp-act-reverse-t', t.vpActReverseT);
+      setText('vp-act-reverse-s', t.vpActReverseS);
+      setText('vp-sig-lbl', t.vpSigLbl);
+      setText('vp-sweep-text', vpState.autoSweep ? t.srPauseBtn : t.srAutoBtn);
+      setText('vp-open-lbl', t.vpOpenLbl);
+      setText('vp-stem-lbl', t.vpStemLbl);
+      setText('vp-airmode-lbl', t.vpAirModeLbl);
+      setText('vp-failsafe-lbl', t.vpFailSafeLbl);
+      setText('vp-svg-title', t.vpSvgTitle);
+      setText('vp-svg-inlet-lbl', t.vpSvgInlet);
+      setText('vp-svg-outlet-lbl', t.vpSvgOutlet);
+      setText('vp-lbl-diaphragm', t.vpLblDiaphragm);
+      setText('vp-lbl-spring', t.vpLblSpring);
+      setText('vp-lbl-stem', t.vpLblStem);
+      setText('vp-lbl-seat', t.vpLblSeat);
+      setText('vp-matrix-title', t.vpMatrixTitle);
+      setText('vp-th-act', t.vpThAct);
+      setText('vp-th-plug', t.vpThPlug);
+      setText('vp-th-action', t.vpThAction);
+      setText('vp-th-fail', t.vpThFail);
+      setText('vp-field-note', t.vpFieldNote);
+
       srUpdate();
+      vpUpdateUI();
     }
 
-    function updateSolenoidUI(isOn, btnId, ledId, svgRectId, svgTxtId) {
-      const btn = document.getElementById(btnId);
-      const led = document.getElementById(ledId);
-      const rect = document.getElementById(svgRectId);
-      const txt = document.getElementById(svgTxtId);
+    function srUpdateSolenoidUI() {
+      // Faceplate SOV-A button
+      const btnA = document.getElementById('sr-sov-a-btn');
+      btnA.classList.toggle('off', !srState.sovA);
+      btnA.setAttribute('aria-pressed', String(srState.sovA));
+      setText('sr-sov-a-state', srState.sovA ? 'ON' : 'OFF');
 
-      if (btn) {
-        btn.textContent = isOn ? 'ON' : 'OFF';
-        btn.classList.toggle('off', !isOn);
-      }
-      if (led) led.classList.toggle('off', !isOn);
-      if (rect) {
-        rect.setAttribute('fill', isOn ? '#064e3b' : '#4c0519');
-        rect.setAttribute('stroke', isOn ? '#10b981' : '#f43f5e');
-      }
-      if (txt) {
-        txt.textContent = isOn ? 'ON' : 'OFF';
-        txt.setAttribute('fill', isOn ? '#34d399' : '#fb7185');
-      }
+      // Faceplate SOV-B button
+      const btnB = document.getElementById('sr-sov-b-btn');
+      btnB.classList.toggle('off', !srState.sovB);
+      btnB.setAttribute('aria-pressed', String(srState.sovB));
+      setText('sr-sov-b-state', srState.sovB ? 'ON' : 'OFF');
+
+      // P&ID SVG SOV-A badge
+      const svgRectA = document.getElementById('sr-svg-sov-a-rect');
+      const svgTxtA = document.getElementById('sr-svg-sov-a-txt');
+      svgRectA.setAttribute('fill', srState.sovA ? '#064e3b' : '#4c0519');
+      svgRectA.setAttribute('stroke', srState.sovA ? '#10b981' : '#f43f5e');
+      svgTxtA.setAttribute('fill', srState.sovA ? '#6ee7b7' : '#fda4af');
+      svgTxtA.textContent = srState.sovA ? 'SOV-A: ON' : 'SOV-A: OFF';
+
+      // P&ID SVG SOV-B badge
+      const svgRectB = document.getElementById('sr-svg-sov-b-rect');
+      const svgTxtB = document.getElementById('sr-svg-sov-b-txt');
+      svgRectB.setAttribute('fill', srState.sovB ? '#064e3b' : '#4c0519');
+      svgRectB.setAttribute('stroke', srState.sovB ? '#10b981' : '#f43f5e');
+      svgTxtB.setAttribute('fill', srState.sovB ? '#6ee7b7' : '#fda4af');
+      svgTxtB.textContent = srState.sovB ? 'SOV-B: ON' : 'SOV-B: OFF';
     }
 
     function srUpdate() {
@@ -1364,8 +2101,7 @@
 
       const bar = document.getElementById('sr-op-bar');
       bar.style.width = `${op}%`;
-      bar.classList.toggle('blocked', data.dpBlocked || (!srState.sovA && op > 0.05));
-      bar.classList.toggle('main-active', op >= split && !data.dpBlocked && srState.sovB);
+      bar.classList.toggle('main-active', op >= split);
       document.getElementById('sr-split-marker').style.left = `${split}%`;
 
       setText('sr-va-pct', `${data.valveAPct.toFixed(1)}%`);
@@ -1375,32 +2111,87 @@
 
       srUpdateLimitSwitches('sr-zsc-a', 'sr-zso-a', data.valveAPct);
       srUpdateLimitSwitches('sr-zsc-b', 'sr-zso-b', data.valveBPct);
-
-      updateSolenoidUI(srState.sovA, 'sr-sova-btn', 'sr-sova-led', 'sr-svg-sova-rect', 'sr-svg-sova-txt');
-      updateSolenoidUI(srState.sovB, 'sr-sovb-btn', 'sr-sovb-led', 'sr-svg-sovb-rect', 'sr-svg-sovb-txt');
+      srUpdateSolenoidUI();
 
       const cardA = document.getElementById('sr-card-a');
+      cardA.classList.toggle('active-a', srState.sovA && op > 0 && op <= split);
+      cardA.classList.toggle('sov-tripped', !srState.sovA);
+
       const cardB = document.getElementById('sr-card-b');
-      cardA.classList.toggle('active-a', srState.sovA && data.valveAPct > 0 && op <= split);
-      cardA.classList.toggle('tripped', !srState.sovA);
-      cardB.classList.toggle('active-b', srState.sovB && data.valveBPct > 0);
-      cardB.classList.toggle('tripped', !srState.sovB || data.dpBlocked);
+      cardB.classList.toggle('active-b', srState.sovB && !data.isMainBlockedByDp && op > split);
+      cardB.classList.toggle('sov-tripped', !srState.sovB || data.isMainBlockedByDp);
 
-      // High-ΔP Interlock visual indicators
-      document.getElementById('sr-vb-interlock-tag').classList.toggle('hidden', !data.dpBlocked);
-      document.getElementById('sr-svg-dp-block-badge').classList.toggle('hidden', !data.dpBlocked);
-      const ilLine = document.getElementById('sr-svg-interlock-line');
-      ilLine.setAttribute('stroke', data.dpBlocked ? '#f43f5e' : (data.isEqualized ? '#10b981' : '#475569'));
-      ilLine.setAttribute('stroke-width', data.dpBlocked ? '2.4' : '1.6');
+      // Valve B Block / SOV-B OFF Badge
+      const vbBlockBadge = document.getElementById('sr-vb-block-badge');
+      if (data.isMainBlockedByDp) {
+        vbBlockBadge.textContent = t.srVbHighDpBlock;
+        vbBlockBadge.classList.remove('hidden');
+      } else if (!srState.sovB) {
+        vbBlockBadge.textContent = t.srVbSovBOff;
+        vbBlockBadge.classList.remove('hidden');
+      } else {
+        vbBlockBadge.classList.add('hidden');
+      }
 
-      // Phase banner
+      // P&ID High-ΔP Interlock Line & Block Tag
+      const dpLine = document.getElementById('sr-svg-dp-interlock-line');
+      const dpTag = document.getElementById('sr-svg-dp-block-tag');
+      if (data.isMainBlockedByDp) {
+        dpLine.setAttribute('stroke', '#f43f5e');
+        dpLine.setAttribute('stroke-width', '2.4');
+        dpLine.setAttribute('opacity', '1');
+        dpTag.classList.remove('hidden');
+      } else {
+        dpLine.setAttribute('stroke', '#475569');
+        dpLine.setAttribute('stroke-width', '1.5');
+        dpLine.setAttribute('opacity', '0.5');
+        dpTag.classList.add('hidden');
+      }
+
+      // Phase Banner & Equalization Badge
       const eqBadge = document.getElementById('sr-eq-badge');
-      if (!srState.sovA && op > 0.05) {
+      const isEq = data.dp <= 0.05;
+
+      if (!srState.sovA && op > split) {
         setText('sr-phase-icon', '⛔');
-        setText('sr-phase-title', t.srSovAOffTitle);
-        setText('sr-phase-desc', t.srSovAOffDesc(data.dp.toFixed(1)));
+        setText('sr-phase-title', t.srMainBlockedTitle);
+        setText('sr-phase-desc', t.srMainBlockedDesc);
         setText('sr-eq-text', t.srEqClosed(data.dp.toFixed(1)));
         eqBadge.className = 'sr-eq-badge';
+      } else if (!srState.sovA && op > 0.05) {
+        setText('sr-phase-icon', '⚠️');
+        setText('sr-phase-title', t.srPilotBlockedTitle);
+        setText('sr-phase-desc', t.srPilotBlockedDesc);
+        setText('sr-eq-text', t.srEqClosed(data.dp.toFixed(1)));
+        eqBadge.className = 'sr-eq-badge';
+      } else if (srState.sovA && !srState.sovB && op > split) {
+        setText('sr-phase-icon', '⚠️');
+        setText('sr-phase-title', t.srSovBOffMainTitle);
+        setText('sr-phase-desc', t.srSovBOffMainDesc);
+        setText('sr-eq-text', t.srEqDone);
+        eqBadge.className = 'sr-eq-badge emerald';
+      } else if (!srState.sovA || !srState.sovB) {
+        setText('sr-phase-icon', '⚠️');
+        if (!srState.sovA && !srState.sovB) {
+          setText('sr-phase-title', t.srSovBothOffTitle);
+          setText('sr-phase-desc', t.srSovBothOffDesc);
+        } else if (!srState.sovA) {
+          setText('sr-phase-title', t.srSovAOffTitle);
+          setText('sr-phase-desc', t.srSovAOffDesc);
+        } else {
+          setText('sr-phase-title', t.srSovBOffTitle);
+          setText('sr-phase-desc', t.srSovBOffDesc);
+        }
+        if (isEq) {
+          setText('sr-eq-text', t.srEqDone);
+          eqBadge.className = 'sr-eq-badge emerald';
+        } else if (data.eqRatio > 0.01) {
+          setText('sr-eq-text', t.srEqProg(data.dp.toFixed(1)));
+          eqBadge.className = 'sr-eq-badge amber';
+        } else {
+          setText('sr-eq-text', t.srEqClosed(data.dp.toFixed(1)));
+          eqBadge.className = 'sr-eq-badge';
+        }
       } else if (op <= 0.05) {
         setText('sr-phase-icon', '🔒');
         setText('sr-phase-title', t.srClosedTitle);
@@ -1413,12 +2204,6 @@
         setText('sr-phase-desc', t.srPilotDesc(data.valveAPct.toFixed(1)));
         setText('sr-eq-text', t.srEqProg(data.dp.toFixed(1)));
         eqBadge.className = 'sr-eq-badge amber';
-      } else if (data.sovBBlocked) {
-        setText('sr-phase-icon', '🛑');
-        setText('sr-phase-title', t.srSovBOffTitle);
-        setText('sr-phase-desc', t.srSovBOffDesc);
-        setText('sr-eq-text', t.srEqDone);
-        eqBadge.className = 'sr-eq-badge emerald';
       } else if (Math.abs(op - split) <= 0.15) {
         setText('sr-phase-icon', '⚖️');
         setText('sr-phase-title', t.srEqTitle(split));
@@ -1441,7 +2226,7 @@
       setText('sr-total-flow', `${data.totalFlow.toFixed(1)} m³/h`);
       setText('sr-eq-pct', `${(data.eqRatio * 100).toFixed(0)}%`);
 
-      document.getElementById('sr-dp-top-box').className = data.isEqualized ? 'pill-badge emerald' : 'pill-badge rose';
+      document.getElementById('sr-dp-top-box').className = isEq ? 'pill-badge emerald' : 'pill-badge rose';
 
       setText('sr-svg-master-op', `OP: ${op.toFixed(1)}%`);
       setText('sr-svg-p1-val', p1.toFixed(1));
@@ -1452,8 +2237,8 @@
       setText('sr-svg-vb-pct', `${data.valveBPct.toFixed(1)}%`);
       setText('sr-svg-vb-ma', `${data.valveBMa.toFixed(1)}mA`);
 
-      document.getElementById('sr-svg-dp-box').setAttribute('stroke', data.isEqualized ? '#10b981' : '#f43f5e');
-      document.getElementById('sr-svg-dp-val').setAttribute('fill', data.isEqualized ? '#34d399' : '#fb7185');
+      document.getElementById('sr-svg-dp-box').setAttribute('stroke', isEq ? '#10b981' : '#f43f5e');
+      document.getElementById('sr-svg-dp-val').setAttribute('fill', isEq ? '#34d399' : '#fb7185');
       document.getElementById('sr-va-stem').setAttribute('y', (-46 - (data.valveAPct / 100) * 10).toFixed(1));
       document.getElementById('sr-vb-stem').setAttribute('y', (-60 - (data.valveBPct / 100) * 14).toFixed(1));
 
@@ -1463,9 +2248,6 @@
       const bFill = data.valveBPct > 0.5 ? '#10b981' : '#0f172a';
       document.getElementById('sr-vb-left').setAttribute('fill', bFill);
       document.getElementById('sr-vb-right').setAttribute('fill', bFill);
-
-      document.getElementById('sr-va-act').setAttribute('stroke', srState.sovA ? '#f59e0b' : '#f43f5e');
-      document.getElementById('sr-vb-act').setAttribute('stroke', (srState.sovB && !data.dpBlocked) ? '#10b981' : '#f43f5e');
 
       const outOp = (0.1 + data.eqRatio * 0.55).toFixed(2);
       document.getElementById('sr-down-fluid').setAttribute('opacity', outOp);
@@ -1480,14 +2262,220 @@
       srUpdateCurve(op, split, data);
     }
 
+    /* ==========================================================================
+       TAB 2: DIRECT vs. REVERSE PLUG LOGIC & CUTAWAY RENDERER
+       ========================================================================== */
+    function switchTab(tab) {
+      vpState.activeTab = tab;
+      const isSplit = tab === 'split';
+      document.getElementById('tab-panel-split').classList.toggle('hidden', !isSplit);
+      document.getElementById('tab-panel-plug').classList.toggle('hidden', isSplit);
+      document.getElementById('tab-btn-split').classList.toggle('active', isSplit);
+      document.getElementById('tab-btn-plug').classList.toggle('active', !isSplit);
+      document.getElementById('tab-btn-split').setAttribute('aria-selected', String(isSplit));
+      document.getElementById('tab-btn-plug').setAttribute('aria-selected', String(!isSplit));
+    }
+
+    function vpGetPhysics() {
+      const airRatio = vpState.airFail ? 0 : Math.max(0, Math.min(1, vpState.signal / 100));
+      const ma = vpState.airFail ? 4.0 : 4.0 + airRatio * 16.0;
+      const psi = vpState.airFail ? 0.0 : 3.0 + airRatio * 12.0;
+      const bar = vpState.airFail ? 0.0 : 0.20 + airRatio * 0.80;
+      const targetStemDown = vpState.actuatorType === 'direct' ? airRatio : (1 - airRatio);
+      const isDirectPlug = vpState.plugType === 'direct';
+      const isDirectAct = vpState.actuatorType === 'direct';
+      const isATC = (isDirectAct && isDirectPlug) || (!isDirectAct && !isDirectPlug);
+      const isFailOpen = isATC;
+      const valveOpenPct = isDirectPlug
+        ? (1 - vpState.currentStemDown) * 100
+        : vpState.currentStemDown * 100;
+      return { airRatio, ma, psi, bar, targetStemDown, isATC, isFailOpen, valveOpenPct };
+    }
+
+    function buildSpringPath(cx, yTop, yBottom, coils, halfW) {
+      const h = yBottom - yTop;
+      const step = h / (coils * 2);
+      let d = `M ${cx} ${yTop.toFixed(1)}`;
+      for (let i = 0; i < coils * 2; i++) {
+        const y = yTop + (i + 0.5) * step;
+        const x = cx + (i % 2 === 0 ? halfW : -halfW);
+        d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
+      }
+      d += ` L ${cx} ${yBottom.toFixed(1)}`;
+      return d;
+    }
+
+    function vpUpdateUI() {
+      const t = I18N[srState.lang];
+      const p = vpGetPhysics();
+      const isDirectPlug = vpState.plugType === 'direct';
+      const isDirectAct = vpState.actuatorType === 'direct';
+
+      // Selector buttons
+      document.getElementById('vp-plug-direct').className = isDirectPlug ? 'vp-seg-btn active-amber' : 'vp-seg-btn';
+      document.getElementById('vp-plug-reverse').className = !isDirectPlug ? 'vp-seg-btn active-amber' : 'vp-seg-btn';
+      document.getElementById('vp-act-direct').className = isDirectAct ? 'vp-seg-btn active-cyan' : 'vp-seg-btn';
+      document.getElementById('vp-act-reverse').className = !isDirectAct ? 'vp-seg-btn active-cyan' : 'vp-seg-btn';
+
+      // Air Fail button & banner
+      const afBtn = document.getElementById('vp-airfail-btn');
+      afBtn.classList.toggle('active', vpState.airFail);
+      setText('vp-airfail-txt', vpState.airFail ? t.vpAirFailOn : t.vpAirFailOff);
+      document.getElementById('vp-badge-airfail').classList.toggle('hidden', !vpState.airFail);
+
+      const actionTxt = p.isATC ? t.vpActionATC : t.vpActionATO;
+      const failTxt = p.isFailOpen ? t.vpFailFO : t.vpFailFC;
+      setText('vp-banner-title', `${actionTxt} — ${failTxt}`);
+      setText('vp-badge-action', actionTxt);
+      document.getElementById('vp-badge-action').className = p.isATC ? 'pill-badge amber' : 'pill-badge emerald';
+      setText('vp-badge-fail', failTxt);
+      document.getElementById('vp-badge-fail').className = p.isFailOpen ? 'pill-badge cyan' : 'pill-badge rose';
+
+      if (vpState.airFail) {
+        setText('vp-banner-icon', '⚡');
+        setText('vp-banner-desc', t.vpDescAirFail(failTxt));
+      } else {
+        setText('vp-banner-icon', '🔧');
+        const descKey = isDirectAct
+          ? (isDirectPlug ? 'vpDescDD' : 'vpDescDR')
+          : (isDirectPlug ? 'vpDescRD' : 'vpDescRR');
+        setText('vp-banner-desc', t[descKey]);
+      }
+
+      // Digital readouts
+      setText('vp-sig-big', vpState.airFail ? '0.0' : vpState.signal.toFixed(1));
+      setText('vp-ma-val', `${p.ma.toFixed(2)} mA`);
+      setText('vp-psi-val', `${p.psi.toFixed(1)} psi`);
+      setText('vp-bar-val', `${p.bar.toFixed(2)} bar`);
+      setText('vp-svg-psi', p.psi.toFixed(1));
+      setText('vp-svg-action-lbl', `${p.isATC ? 'ATC' : 'ATO'} / ${p.isFailOpen ? 'FO' : 'FC'}`);
+
+      const slider = document.getElementById('vp-sig-slider');
+      if (document.activeElement !== slider) slider.value = vpState.signal.toFixed(1);
+
+      setText('vp-airmode-val', actionTxt);
+      setText('vp-failsafe-val', failTxt);
+      setText('vp-svg-plug-pill', isDirectPlug ? t.vpPlugPillDirect : t.vpPlugPillReverse);
+      setText('vp-lbl-plug-callout', isDirectPlug ? t.vpPlugCalloutDirect : t.vpPlugCalloutReverse);
+
+      // Show/Hide Direct vs Reverse SVG elements
+      document.getElementById('vp-pipe-direct').classList.toggle('hidden', !isDirectAct);
+      document.getElementById('vp-pipe-reverse').classList.toggle('hidden', isDirectAct);
+      document.getElementById('vp-plug-direct-svg').classList.toggle('hidden', !isDirectPlug);
+      document.getElementById('vp-plug-reverse-svg').classList.toggle('hidden', isDirectPlug);
+
+      // Highlight active row in 4-combination matrix
+      const rowMap = {
+        'direct-direct': 'vp-row-dd',
+        'direct-reverse': 'vp-row-dr',
+        'reverse-direct': 'vp-row-rd',
+        'reverse-reverse': 'vp-row-rr'
+      };
+      Object.values(rowMap).forEach(id => document.getElementById(id).classList.remove('active-row'));
+      document.getElementById(rowMap[`${vpState.actuatorType}-${vpState.plugType}`]).classList.add('active-row');
+
+      vpRenderAnimationFrame();
+    }
+
+    function vpRenderAnimationFrame() {
+      const p = vpGetPhysics();
+      const s = vpState.currentStemDown; // 0 (UP) -> 1 (DOWN)
+      const dy = -18 + s * 36;           // -18px (UP) to +18px (DOWN)
+
+      document.getElementById('vp-diaphragm-grp').setAttribute('transform', `translate(0, ${dy.toFixed(2)})`);
+      document.getElementById('vp-stem-assembly').setAttribute('transform', `translate(0, ${dy.toFixed(2)})`);
+
+      // Active Air Chamber Glow
+      const glow = (p.airRatio * 0.45).toFixed(2);
+      document.getElementById('vp-air-top').setAttribute('opacity', vpState.actuatorType === 'direct' ? glow : '0');
+      document.getElementById('vp-air-bottom').setAttribute('opacity', vpState.actuatorType === 'reverse' ? glow : '0');
+
+      // Dynamic Helical Spring (below diaphragm for Direct, above diaphragm for Reverse)
+      const springPath = document.getElementById('vp-spring-path');
+      if (vpState.actuatorType === 'direct') {
+        springPath.setAttribute('d', buildSpringPath(340, 120 + dy, 178, 6, 32));
+      } else {
+        springPath.setAttribute('d', buildSpringPath(340, 54, 108 + dy, 6, 32));
+      }
+
+      // Live Valve Opening, ZSC/ZSO & Stem Position
+      const openPct = Math.max(0, Math.min(100, p.valveOpenPct));
+      setText('vp-open-val', `${openPct.toFixed(1)}%`);
+      srUpdateLimitSwitches('vp-zsc', 'vp-zso', openPct);
+
+      const stemTxt = s <= 0.05 ? 'UP (0% DN)' : (s >= 0.95 ? 'DOWN (100%)' : `${(s * 100).toFixed(0)}% DN`);
+      setText('vp-stem-val', stemTxt);
+    }
+
+    function vpInitParticles() {
+      const group = document.getElementById('vp-flow-particles');
+      group.innerHTML = '';
+      vpState.particles = [];
+      const svgNS = 'http://www.w3.org/2000/svg';
+      for (let i = 0; i < 14; i++) {
+        const c = document.createElementNS(svgNS, 'circle');
+        c.setAttribute('r', '4');
+        c.setAttribute('fill', '#38bdf8');
+        c.setAttribute('opacity', '0');
+        group.appendChild(c);
+        vpState.particles.push({ progress: i / 14, el: c });
+      }
+    }
+
+    function vpPointAlongFlow(t) {
+      // S-curve path: Inlet (132,430) -> under left bridge (260,468) -> through seat (340,430) -> over right bridge (420,392) -> Outlet (548,430)
+      if (t < 0.25) {
+        const u = t / 0.25;
+        return { x: 132 + u * 128, y: 430 + Math.sin(u * Math.PI / 2) * 40 };
+      } else if (t < 0.5) {
+        const u = (t - 0.25) / 0.25;
+        return { x: 260 + u * 80, y: 470 - u * 40 };
+      } else if (t < 0.75) {
+        const u = (t - 0.5) / 0.25;
+        return { x: 340 + u * 80, y: 430 - u * 40 };
+      } else {
+        const u = (t - 0.75) / 0.25;
+        return { x: 420 + u * 128, y: 390 + Math.sin(u * Math.PI / 2) * 40 };
+      }
+    }
+
+    function vpStopAuto() {
+      vpState.autoSweep = false;
+      const badge = document.getElementById('vp-mode-badge');
+      badge.textContent = 'MAN';
+      badge.className = 'pill-badge cyan num-ltr';
+      setText('vp-sweep-icon', '▶');
+      setText('vp-sweep-text', I18N[srState.lang].srAutoBtn);
+      document.getElementById('vp-auto-btn').className = 'sr-btn primary';
+    }
+
+    function vpToggleAuto() {
+      if (vpState.autoSweep) {
+        vpStopAuto();
+      } else {
+        vpState.airFail = false;
+        vpState.autoSweep = true;
+        const badge = document.getElementById('vp-mode-badge');
+        badge.textContent = 'AUTO';
+        badge.className = 'pill-badge num-ltr';
+        setText('vp-sweep-icon', '⏸');
+        setText('vp-sweep-text', I18N[srState.lang].srPauseBtn);
+        document.getElementById('vp-auto-btn').className = 'sr-btn running';
+        vpUpdateUI();
+      }
+    }
+
     function srStopAuto() {
       srState.autoSweep = false;
       const badge = document.getElementById('sr-mode-badge');
-      badge.textContent = 'MAN';
-      badge.className = 'pill-badge cyan num-ltr';
+      if (badge) {
+        badge.textContent = 'MAN';
+        badge.className = 'pill-badge cyan num-ltr';
+      }
       setText('sr-sweep-icon', '▶');
       setText('sr-sweep-text', I18N[srState.lang].srAutoBtn);
-      document.getElementById('sr-auto-btn').className = 'sr-btn primary';
+      const autoBtn = document.getElementById('sr-auto-btn');
+      if (autoBtn) autoBtn.className = 'sr-btn primary';
     }
 
     function srToggleAuto() {
@@ -1496,12 +2484,24 @@
       } else {
         srState.autoSweep = true;
         const badge = document.getElementById('sr-mode-badge');
-        badge.textContent = 'AUTO';
-        badge.className = 'pill-badge num-ltr';
+        if (badge) {
+          badge.textContent = 'AUTO';
+          badge.className = 'pill-badge num-ltr';
+        }
         setText('sr-sweep-icon', '⏸');
         setText('sr-sweep-text', I18N[srState.lang].srPauseBtn);
-        document.getElementById('sr-auto-btn').className = 'sr-btn running';
+        const autoBtn = document.getElementById('sr-auto-btn');
+        if (autoBtn) autoBtn.className = 'sr-btn running';
       }
+    }
+
+    function srToggleSov(which) {
+      if (which === 'A') {
+        srState.sovA = !srState.sovA;
+      } else if (which === 'B') {
+        srState.sovB = !srState.sovB;
+      }
+      srUpdate();
     }
 
     function srSetOP(val) {
@@ -1513,16 +2513,6 @@
     function srStepOP(delta) {
       srStopAuto();
       srState.op = Math.max(0, Math.min(100, +(srState.op + delta).toFixed(2)));
-      srUpdate();
-    }
-
-    function toggleSovA() {
-      srState.sovA = !srState.sovA;
-      srUpdate();
-    }
-
-    function toggleSovB() {
-      srState.sovB = !srState.sovB;
       srUpdate();
     }
 
@@ -1593,10 +2583,73 @@
         }
       });
 
+      /* Tab 2 Smooth Stem Lag & Globe Valve Flow Particles */
+      if (vpState.autoSweep && !vpState.airFail) {
+        vpState.signal += vpState.sweepDir * 22 * dt;
+        if (vpState.signal >= 100) { vpState.signal = 100; vpState.sweepDir = -1; }
+        else if (vpState.signal <= 0) { vpState.signal = 0; vpState.sweepDir = 1; }
+        vpUpdateUI();
+      }
+      const vpPhys = vpGetPhysics();
+      const diff = vpPhys.targetStemDown - vpState.currentStemDown;
+      if (Math.abs(diff) > 0.001) {
+        vpState.currentStemDown += diff * Math.min(1, dt * 8.5);
+        vpRenderAnimationFrame();
+      }
+      const openRatio = Math.max(0, Math.min(1, vpPhys.valveOpenPct / 100));
+      vpState.particles.forEach(pt => {
+        if (openRatio <= 0.01) {
+          pt.el.setAttribute('opacity', '0');
+        } else {
+          pt.progress = (pt.progress + (0.18 + openRatio * 0.55) * dt) % 1;
+          const pos = vpPointAlongFlow(pt.progress);
+          pt.el.setAttribute('cx', pos.x.toFixed(1));
+          pt.el.setAttribute('cy', pos.y.toFixed(1));
+          pt.el.setAttribute('opacity', (0.25 + openRatio * 0.7).toFixed(2));
+        }
+      });
+
       requestAnimationFrame(animateLoop);
     }
 
     window.onload = function () {
+      /* Tab Switcher Events */
+      document.getElementById('tab-btn-split').addEventListener('click', () => switchTab('split'));
+      document.getElementById('tab-btn-plug').addEventListener('click', () => switchTab('plug'));
+
+      /* Tab 2 Events */
+      document.getElementById('vp-plug-direct').addEventListener('click', () => { vpState.plugType = 'direct'; vpUpdateUI(); });
+      document.getElementById('vp-plug-reverse').addEventListener('click', () => { vpState.plugType = 'reverse'; vpUpdateUI(); });
+      document.getElementById('vp-act-direct').addEventListener('click', () => { vpState.actuatorType = 'direct'; vpUpdateUI(); });
+      document.getElementById('vp-act-reverse').addEventListener('click', () => { vpState.actuatorType = 'reverse'; vpUpdateUI(); });
+      document.getElementById('vp-sig-slider').addEventListener('input', (e) => {
+        vpStopAuto();
+        vpState.airFail = false;
+        vpState.signal = parseFloat(e.target.value) || 0;
+        vpUpdateUI();
+      });
+      document.querySelectorAll('.vp-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          vpStopAuto();
+          vpState.airFail = false;
+          vpState.signal = parseFloat(btn.dataset.val) || 0;
+          vpUpdateUI();
+        });
+      });
+      document.getElementById('vp-auto-btn').addEventListener('click', vpToggleAuto);
+      document.getElementById('vp-airfail-btn').addEventListener('click', () => {
+        vpStopAuto();
+        vpState.airFail = !vpState.airFail;
+        vpUpdateUI();
+      });
+      document.querySelectorAll('.vp-matrix-table tbody tr').forEach(row => {
+        row.addEventListener('click', () => {
+          vpState.actuatorType = row.dataset.act;
+          vpState.plugType = row.dataset.plug;
+          vpUpdateUI();
+        });
+      });
+
       document.getElementById('btn-lang-toggle').addEventListener('click', () => {
         srState.lang = srState.lang === 'en' ? 'ar' : 'en';
         applyLangAndTheme();
@@ -1605,6 +2658,12 @@
         srState.theme = srState.theme === 'dark' ? 'light' : 'dark';
         applyLangAndTheme();
       });
+
+      // Solenoid Toggle Events (Faceplate + P&ID SVG)
+      document.getElementById('sr-sov-a-btn').addEventListener('click', () => srToggleSov('A'));
+      document.getElementById('sr-sov-b-btn').addEventListener('click', () => srToggleSov('B'));
+      document.getElementById('sr-svg-sov-a').addEventListener('click', () => srToggleSov('A'));
+      document.getElementById('sr-svg-sov-b').addEventListener('click', () => srToggleSov('B'));
 
       document.getElementById('sr-op-slider').addEventListener('input', (e) => {
         srStopAuto();
@@ -1630,11 +2689,6 @@
       document.getElementById('sr-preset-75').addEventListener('click', () => srSetOP(75));
       document.getElementById('sr-preset-100').addEventListener('click', () => srSetOP(100));
       document.getElementById('sr-auto-btn').addEventListener('click', srToggleAuto);
-
-      document.getElementById('sr-sova-btn').addEventListener('click', toggleSovA);
-      document.getElementById('sr-sovb-btn').addEventListener('click', toggleSovB);
-      document.getElementById('sr-svg-sova-grp').addEventListener('click', toggleSovA);
-      document.getElementById('sr-svg-sovb-grp').addEventListener('click', toggleSovB);
 
       document.getElementById('sr-split-input').addEventListener('input', (e) => {
         const v = parseFloat(e.target.value);
@@ -1665,17 +2719,11 @@
       window.addEventListener('touchend', () => { srState.isDraggingChart = false; });
 
       srInitParticles();
+      vpInitParticles();
       applyLangAndTheme();
       lastFrame = performance.now();
       requestAnimationFrame(animateLoop);
     };
-
-    // PWA Service Worker Registration
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
   </script>
 </body>
 </html>
