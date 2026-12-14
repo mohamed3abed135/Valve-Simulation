@@ -1,0 +1,1681 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Split-Range">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" type="image/png" href="icon.png">
+  <title>Split-Range Control | Pilot &amp; Main Valve Simulation</title>
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES (100% OFFLINE — ZERO EXTERNAL CDNS)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8fafc;
+      --bg-input: #f8fafc;
+      --bg-header: rgba(255, 255, 255, 0.94);
+      --border-main: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent-cyan: #0891b2;
+      --accent-cyan-bg: rgba(8, 145, 178, 0.12);
+      --accent-amber: #d97706;
+      --accent-amber-bg: rgba(217, 119, 6, 0.14);
+      --accent-emerald: #059669;
+      --accent-emerald-bg: rgba(5, 150, 105, 0.14);
+      --accent-rose: #e11d48;
+      --accent-rose-bg: rgba(225, 29, 72, 0.12);
+      --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #070b14;
+      --bg-card: #0f172a;
+      --bg-elevated: #151e32;
+      --bg-input: #090f1d;
+      --bg-header: rgba(11, 17, 32, 0.94);
+      --border-main: #26344d;
+      --border-soft: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-cyan: #22d3ee;
+      --accent-cyan-bg: rgba(34, 211, 238, 0.14);
+      --accent-amber: #fbbf24;
+      --accent-amber-bg: rgba(251, 191, 36, 0.15);
+      --accent-emerald: #34d399;
+      --accent-emerald-bg: rgba(52, 211, 153, 0.15);
+      --accent-rose: #fb7185;
+      --accent-rose-bg: rgba(251, 113, 133, 0.15);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: 24px;
+      user-select: none;
+    }
+
+    button, input {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    .hidden { display: none !important; }
+    .num-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      background: var(--bg-header);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .header-inner {
+      max-width: 1120px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-cyan-bg);
+      border: 1px solid var(--accent-cyan);
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-emerald-bg);
+      color: var(--accent-emerald);
+      white-space: nowrap;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .hdr-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-main);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .hdr-btn:active { transform: scale(0.95); }
+    .hdr-btn.icon-only { width: 34px; padding: 0; }
+
+    /* Layout */
+    .main-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .desktop-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 900px) {
+      .desktop-grid-top { grid-template-columns: 4fr 8fr; }
+      .desktop-grid-bottom { grid-template-columns: 8fr 4fr; }
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .panel-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot.amber { background: var(--accent-amber); }
+    .dot.emerald { background: var(--accent-emerald); }
+    .pill-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--accent-amber-bg);
+      color: var(--accent-amber);
+      white-space: nowrap;
+    }
+    .pill-badge.emerald { background: var(--accent-emerald-bg); color: var(--accent-emerald); }
+    .pill-badge.cyan { background: var(--accent-cyan-bg); color: var(--accent-cyan); }
+    .pill-badge.rose { background: var(--accent-rose-bg); color: var(--accent-rose); }
+
+    /* Phase Banner */
+    .sr-phase-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .sr-phase-banner {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .sr-phase-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .sr-phase-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+    .sr-eq-badge {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--accent-rose);
+      background: var(--accent-rose-bg);
+      color: var(--accent-rose);
+      flex-shrink: 0;
+    }
+    .sr-eq-badge.amber { border-color: var(--accent-amber); background: var(--accent-amber-bg); color: var(--accent-amber); }
+    .sr-eq-badge.emerald { border-color: var(--accent-emerald); background: var(--accent-emerald-bg); color: var(--accent-emerald); }
+
+    /* Faceplate */
+    .sr-screen {
+      background: #060911;
+      border: 2px solid #26344d;
+      border-radius: 14px;
+      padding: 12px;
+      color: #ffffff;
+    }
+    .sr-op-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 6px 0 10px;
+    }
+    .sr-op-big {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1;
+      color: #ffffff;
+    }
+    .sr-op-input-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      padding: 5px 8px;
+    }
+    .sr-op-input {
+      width: 58px;
+      background: transparent;
+      border: none;
+      color: #38bdf8;
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      user-select: text;
+    }
+    .sr-progress-track {
+      position: relative;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      overflow: hidden;
+    }
+    .sr-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #fbbf24;
+      transition: width 0.06s linear;
+    }
+    .sr-progress-fill.main-active { background: #10b981; }
+    .sr-progress-fill.blocked { background: #f43f5e; }
+    .sr-split-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: #f59e0b;
+      box-shadow: 0 0 8px #f59e0b;
+      left: 12.5%;
+    }
+    .sr-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-main);
+      outline: none;
+      margin: 8px 0;
+      cursor: pointer;
+    }
+    .sr-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
+    }
+    .sr-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #22d3ee;
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.7);
+    }
+    .nudge-grid, .sr-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .sr-btn {
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-main);
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .sr-btn:active { transform: scale(0.96); }
+    .sr-btn.amber { background: var(--accent-amber-bg); border-color: var(--accent-amber); color: var(--accent-amber); }
+    .sr-btn.emerald { background: var(--accent-emerald-bg); border-color: var(--accent-emerald); color: var(--accent-emerald); }
+    .sr-btn.primary { background: #0891b2; border-color: #0891b2; color: #ffffff; }
+    .sr-btn.running { background: #d97706; border-color: #d97706; color: #ffffff; }
+
+    /* Valve Cards & Solenoids */
+    .sr-valves-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .sr-valve-card {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-main);
+      border-radius: 12px;
+      padding: 10px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sr-valve-card.active-a { border-color: var(--accent-amber); box-shadow: 0 0 12px rgba(245, 158, 11, 0.22); }
+    .sr-valve-card.active-b { border-color: var(--accent-emerald); box-shadow: 0 0 12px rgba(16, 185, 129, 0.22); }
+    .sr-valve-card.tripped { border-color: var(--accent-rose); box-shadow: 0 0 12px rgba(244, 63, 94, 0.22); }
+    .sr-zs-pill {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+    }
+    .sr-zs-pill.zsc-on { background: var(--accent-rose-bg); border-color: var(--accent-rose); color: var(--accent-rose); }
+    .sr-zs-pill.zso-on { background: var(--accent-emerald-bg); border-color: var(--accent-emerald); color: var(--accent-emerald); }
+    .sr-valve-readouts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 7px;
+      border-radius: 9px;
+      background: var(--bg-input);
+      text-align: center;
+    }
+    .sov-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-soft);
+    }
+    .sov-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+    .sov-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 6px var(--accent-emerald);
+    }
+    .sov-led.off {
+      background: var(--accent-rose);
+      box-shadow: 0 0 6px var(--accent-rose);
+    }
+    .sov-btn {
+      height: 26px;
+      min-width: 64px;
+      padding: 0 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid var(--accent-emerald);
+      background: var(--accent-emerald-bg);
+      color: var(--accent-emerald);
+      transition: transform 0.1s ease;
+    }
+    .sov-btn:active { transform: scale(0.95); }
+    .sov-btn.off {
+      border-color: var(--accent-rose);
+      background: var(--accent-rose-bg);
+      color: var(--accent-rose);
+    }
+    .interlock-tag {
+      margin-top: 6px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--accent-rose-bg);
+      border: 1px solid var(--accent-rose);
+      color: var(--accent-rose);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    /* P&ID & Curve */
+    .sr-pid-box {
+      background-color: #080d18;
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: 22px 22px;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 6px;
+      overflow: hidden;
+    }
+    .svg-clickable {
+      cursor: pointer;
+    }
+    .sr-flow-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+    @media (min-width: 540px) {
+      .sr-flow-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .sr-flow-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .sr-param-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .sr-param-input {
+      width: 72px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-main);
+      background: var(--bg-input);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      user-select: text;
+    }
+    .sr-step-card {
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-elevated);
+    }
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+          </svg>
+        </div>
+        <span id="hdr-title" class="brand-title">Split-Range Control</span>
+        <span class="brand-badge num-ltr">ONLINE / DCS</span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-lang-toggle" class="hdr-btn" aria-label="Switch Language">عربي</button>
+        <button type="button" id="btn-theme-toggle" class="hdr-btn icon-only" aria-label="Toggle Theme">
+          <svg id="icon-sun" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg id="icon-moon" class="hidden" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- Active Phase & Pressure Equalization Banner -->
+    <section class="card sr-phase-banner">
+      <div class="sr-phase-top">
+        <div id="sr-phase-icon" class="sr-phase-icon">🔒</div>
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:11px; color:var(--text-muted); font-weight:700;" id="sr-phase-label">Active Operation Phase</div>
+          <div id="sr-phase-title" style="font-size:14.5px; font-weight:800; color:var(--text-primary); margin-top:1px;">System Fully Closed (0% OP)</div>
+          <div id="sr-phase-desc" style="font-size:12px; color:var(--text-secondary); margin-top:3px; line-height:1.45;">Controller output at 0% — Both Pilot Valve A and Main Valve B are fully closed; ΔP is at maximum.</div>
+        </div>
+      </div>
+      <div id="sr-eq-badge" class="sr-eq-badge">
+        <span class="dot" style="background:currentColor;"></span>
+        <span id="sr-eq-text">Pressure Not Equalized (ΔP = 25.0 bar)</span>
+      </div>
+    </section>
+
+    <!-- Top Row: Faceplate + P&ID -->
+    <div class="desktop-grid desktop-grid-top">
+
+      <!-- Master Faceplate Controller -->
+      <section class="card">
+        <div class="panel-head">
+          <div>
+            <div class="num-ltr" style="font-size:10px; font-weight:800; color:var(--accent-cyan);">FIC-101 / SPLIT-MASTER</div>
+            <div id="sr-fp-title" class="panel-title">Master Controller Faceplate</div>
+          </div>
+          <span id="sr-mode-badge" class="pill-badge cyan num-ltr">MAN</span>
+        </div>
+
+        <div class="sr-screen">
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:#94a3b8;">
+            <span id="sr-op-label">Master Output Signal (Controller OP)</span>
+            <span class="num-ltr" style="color:#38bdf8;">0.0% – 100.0%</span>
+          </div>
+
+          <div class="sr-op-row">
+            <div class="num-ltr" style="display:flex; align-items:baseline; gap:4px;">
+              <span id="sr-op-big" class="sr-op-big">0.0</span>
+              <span style="font-size:18px; font-weight:800; color:#38bdf8;">%</span>
+            </div>
+            <div class="sr-op-input-box">
+              <label for="sr-op-num" id="sr-input-label" style="font-size:11px; color:#94a3b8;">Set:</label>
+              <input type="number" id="sr-op-num" min="0" max="100" step="0.5" value="0.0" class="sr-op-input num-ltr">
+            </div>
+          </div>
+
+          <div dir="ltr">
+            <div class="sr-progress-track">
+              <div id="sr-op-bar" class="sr-progress-fill"></div>
+              <div id="sr-split-marker" class="sr-split-marker"></div>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:10px; color:#94a3b8; margin-top:5px;" class="num-ltr">
+              <span>0%</span>
+              <span id="sr-bar-split-lbl" style="color:#fbbf24; font-weight:800;">12.5% (Equalize)</span>
+              <span>50%</span>
+              <span>100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
+            <label for="sr-op-slider" id="sr-slider-label" style="color:var(--text-secondary);">Manual Faceplate OP Adjustment:</label>
+            <span id="sr-raw-ma" class="num-ltr" style="color:var(--accent-cyan);">4.00 mA</span>
+          </div>
+          <input type="range" id="sr-op-slider" min="0" max="100" step="0.1" value="0" class="sr-slider" dir="ltr">
+
+          <div class="nudge-grid" dir="ltr">
+            <button type="button" id="sr-step-m1" class="sr-btn num-ltr">-1.0%</button>
+            <button type="button" id="sr-step-m05" class="sr-btn num-ltr">-0.5%</button>
+            <button type="button" id="sr-step-p05" class="sr-btn num-ltr">+0.5%</button>
+            <button type="button" id="sr-step-p1" class="sr-btn num-ltr">+1.0%</button>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;">
+          <div id="sr-presets-label" style="font-size:11.5px; font-weight:700; color:var(--text-muted);">Quick Test Presets:</div>
+          <div class="sr-preset-grid" dir="ltr">
+            <button type="button" id="sr-preset-0" class="sr-btn num-ltr">0%</button>
+            <button type="button" id="sr-preset-half" class="sr-btn amber num-ltr">6.25%</button>
+            <button type="button" id="sr-preset-split" class="sr-btn amber num-ltr">12.5%</button>
+            <button type="button" id="sr-preset-25" class="sr-btn num-ltr">25%</button>
+            <button type="button" id="sr-preset-50" class="sr-btn num-ltr">50%</button>
+            <button type="button" id="sr-preset-75" class="sr-btn num-ltr">75%</button>
+            <button type="button" id="sr-preset-100" class="sr-btn emerald num-ltr">100%</button>
+            <button type="button" id="sr-auto-btn" class="sr-btn primary">
+              <span id="sr-sweep-icon">▶</span>
+              <span id="sr-sweep-text">Auto</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Valve A & Valve B Status Cards with Independent ON/OFF Solenoids -->
+        <div class="sr-valves-grid">
+          <div id="sr-card-a" class="sr-valve-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="dot amber"></span>
+                <span id="sr-va-title" style="font-size:12.5px; font-weight:800; color:var(--accent-amber);">Valve A (Pilot)</span>
+              </div>
+              <div style="display:flex; gap:4px;" class="num-ltr">
+                <span id="sr-zsc-a" class="sr-zs-pill zsc-on">ZSC</span>
+                <span id="sr-zso-a" class="sr-zs-pill">ZSO</span>
+              </div>
+            </div>
+            <div class="sr-valve-readouts" dir="ltr">
+              <div>
+                <div id="sr-va-open-lbl" style="font-size:10px; color:var(--text-muted);">Opening</div>
+                <div id="sr-va-pct" class="num-ltr" style="font-size:16px; font-weight:800; color:var(--accent-amber);">0.0%</div>
+              </div>
+              <div style="border-left:1px solid var(--border-soft);">
+                <div id="sr-va-sig-lbl" style="font-size:10px; color:var(--text-muted);">Signal</div>
+                <div id="sr-va-ma" class="num-ltr" style="font-size:16px; font-weight:800; color:var(--text-primary);">4.00 mA</div>
+              </div>
+            </div>
+            <div class="sov-row">
+              <div class="sov-info">
+                <span id="sr-sova-led" class="sov-led"></span>
+                <span id="sr-sova-lbl">Solenoid SOV-A</span>
+              </div>
+              <button type="button" id="sr-sova-btn" class="sov-btn num-ltr">ON</button>
+            </div>
+          </div>
+
+          <div id="sr-card-b" class="sr-valve-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span class="dot emerald"></span>
+                <span id="sr-vb-title" style="font-size:12.5px; font-weight:800; color:var(--accent-emerald);">Valve B (Main)</span>
+              </div>
+              <div style="display:flex; gap:4px;" class="num-ltr">
+                <span id="sr-zsc-b" class="sr-zs-pill zsc-on">ZSC</span>
+                <span id="sr-zso-b" class="sr-zs-pill">ZSO</span>
+              </div>
+            </div>
+            <div class="sr-valve-readouts" dir="ltr">
+              <div>
+                <div id="sr-vb-open-lbl" style="font-size:10px; color:var(--text-muted);">Opening</div>
+                <div id="sr-vb-pct" class="num-ltr" style="font-size:16px; font-weight:800; color:var(--accent-emerald);">0.0%</div>
+              </div>
+              <div style="border-left:1px solid var(--border-soft);">
+                <div id="sr-vb-sig-lbl" style="font-size:10px; color:var(--text-muted);">Signal</div>
+                <div id="sr-vb-ma" class="num-ltr" style="font-size:16px; font-weight:800; color:var(--text-primary);">4.00 mA</div>
+              </div>
+            </div>
+            <div class="sov-row">
+              <div class="sov-info">
+                <span id="sr-sovb-led" class="sov-led"></span>
+                <span id="sr-sovb-lbl">Solenoid SOV-B</span>
+              </div>
+              <button type="button" id="sr-sovb-btn" class="sov-btn num-ltr">ON</button>
+            </div>
+            <div id="sr-vb-interlock-tag" class="interlock-tag hidden">⚠ HIGH ΔP BLOCK — Equalization Required</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive P&ID Process Mimic Diagram -->
+      <section class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div class="panel-head" style="flex-wrap:wrap;">
+          <div>
+            <div class="num-ltr" style="font-size:10px; font-weight:800; color:var(--accent-emerald);">P&amp;ID PROCESS MIMIC — EQUALIZATION LOOP</div>
+            <div id="sr-pid-title" class="panel-title">Interactive P&amp;ID Process Mimic Diagram</div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:5px;" class="num-ltr">
+            <span class="pill-badge cyan">P1: <span id="sr-p1-top">25.0 bar</span></span>
+            <span class="pill-badge emerald">P2: <span id="sr-p2-top">0.0 bar</span></span>
+            <span id="sr-dp-top-box" class="pill-badge rose">ΔP: <span id="sr-dp-top">25.0 bar</span></span>
+          </div>
+        </div>
+
+        <div class="sr-pid-box" dir="ltr">
+          <svg viewBox="0 0 820 400" style="width:100%; height:auto; display:block;">
+            <defs>
+              <linearGradient id="srPipeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#475569"/>
+                <stop offset="45%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+              <linearGradient id="srActGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#334155"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+
+            <!-- FIC-101 Master -->
+            <rect x="345" y="14" width="130" height="44" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
+            <text x="410" y="33" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">FIC-101 MASTER</text>
+            <text id="sr-svg-master-op" x="410" y="49" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="11" font-weight="bold">OP: 0.0%</text>
+
+            <!-- Signal Lines -->
+            <line x1="410" y1="58" x2="410" y2="96" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <path d="M 475 36 L 580 36 L 580 282 L 456 282" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,3"/>
+            <text x="586" y="150" fill="#fbbf24" font-family="monospace" font-size="10" transform="rotate(90, 586, 150)">SPLIT A</text>
+
+            <!-- PDT-101 & High-ΔP Interlock Line -->
+            <path d="M 110 172 L 110 72 L 195 72" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,2"/>
+            <path d="M 710 172 L 710 72 L 310 72" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="3,2"/>
+            <path id="sr-svg-interlock-line" d="M 252.5 90 L 252.5 112 L 378 112" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,3"/>
+            <rect x="195" y="54" width="115" height="36" rx="8" fill="#0f172a" stroke="#f43f5e" stroke-width="1.5" id="sr-svg-dp-box"/>
+            <text x="252.5" y="69" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9" font-weight="bold">PDT-101 (ΔP)</text>
+            <text id="sr-svg-dp-val" x="252.5" y="83" text-anchor="middle" fill="#fb7185" font-family="monospace" font-size="11" font-weight="bold">25.0 bar</text>
+
+            <!-- High ΔP Block Badge on P&ID -->
+            <g id="sr-svg-dp-block-badge" class="hidden">
+              <rect x="238" y="99" width="112" height="20" rx="5" fill="#4c0519" stroke="#f43f5e" stroke-width="1.3"/>
+              <text x="294" y="112" text-anchor="middle" fill="#fda4af" font-family="monospace" font-size="9.5" font-weight="bold">HIGH ΔP BLOCK</text>
+            </g>
+
+            <!-- Upstream Pipe -->
+            <rect x="20" y="172" width="170" height="26" rx="3" fill="url(#srPipeGrad)" stroke="#475569" stroke-width="1.5"/>
+            <rect x="22" y="177" width="166" height="16" fill="#0284c7" opacity="0.55"/>
+            <text id="sr-svg-upstream-lbl" x="95" y="160" text-anchor="middle" fill="#7dd3fc" font-family="sans-serif" font-size="12" font-weight="bold">Upstream Header</text>
+
+            <!-- PT-101 -->
+            <line x1="70" y1="198" x2="70" y2="232" stroke="#64748b" stroke-width="2"/>
+            <circle cx="70" cy="252" r="22" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="70" y="248" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9">PT-101</text>
+            <text id="sr-svg-p1-val" x="70" y="261" text-anchor="middle" fill="#38bdf8" font-family="monospace" font-size="10" font-weight="bold">25.0</text>
+
+            <!-- Left Manifold -->
+            <rect x="175" y="172" width="22" height="164" rx="4" fill="url(#srPipeGrad)" stroke="#475569" stroke-width="1.5"/>
+            <rect x="180" y="176" width="12" height="156" fill="#0284c7" opacity="0.55"/>
+
+            <!-- Main Line -->
+            <rect x="195" y="172" width="440" height="26" fill="url(#srPipeGrad)" stroke="#475569" stroke-width="1.5"/>
+            <rect x="195" y="177" width="215" height="16" fill="#0284c7" opacity="0.55"/>
+            <rect id="sr-main-down-fluid" x="410" y="177" width="225" height="16" fill="#10b981" opacity="0.12"/>
+
+            <!-- Pilot Bypass Line -->
+            <rect x="195" y="316" width="440" height="20" fill="url(#srPipeGrad)" stroke="#475569" stroke-width="1.5"/>
+            <rect x="195" y="320" width="215" height="12" fill="#0284c7" opacity="0.55"/>
+            <rect id="sr-pilot-down-fluid" x="410" y="320" width="225" height="12" fill="#f59e0b" opacity="0.12"/>
+
+            <!-- Right Manifold -->
+            <rect x="633" y="172" width="22" height="164" rx="4" fill="url(#srPipeGrad)" stroke="#475569" stroke-width="1.5"/>
+            <rect id="sr-down-manifold-fluid" x="638" y="176" width="12" height="156" fill="#10b981" opacity="0.12"/>
+
+            <!-- Downstream Pipe -->
+            <rect x="653" y="172" width="147" height="26" rx="3" fill="url(#srPipeGrad)" stroke="#475569" stroke-width="1.5"/>
+            <rect id="sr-down-fluid" x="653" y="177" width="145" height="16" fill="#10b981" opacity="0.12"/>
+            <text id="sr-svg-downstream-lbl" x="725" y="160" text-anchor="middle" fill="#6ee7b7" font-family="sans-serif" font-size="12" font-weight="bold">Downstream Header</text>
+
+            <!-- PT-102 -->
+            <line x1="745" y1="198" x2="745" y2="232" stroke="#64748b" stroke-width="2"/>
+            <circle cx="745" cy="252" r="22" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+            <text x="745" y="248" text-anchor="middle" fill="#94a3b8" font-family="monospace" font-size="9">PT-102</text>
+            <text id="sr-svg-p2-val" x="745" y="261" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10" font-weight="bold">0.0</text>
+
+            <!-- Flow Arrows -->
+            <polygon points="48,185 36,179 36,191" fill="#e0f2fe" opacity="0.8"/>
+            <polygon points="784,185 772,179 772,191" fill="#d1fae5" opacity="0.8"/>
+
+            <!-- Animated Flow Particles -->
+            <g id="sr-flow-particles"></g>
+
+            <!-- VALVE B (MAIN) -->
+            <g transform="translate(410, 185)">
+              <path id="sr-vb-act" d="M -32 -72 C -32 -90, 32 -90, 32 -72 L 32 -60 L -32 -60 Z" fill="url(#srActGrad)" stroke="#10b981" stroke-width="2"/>
+              <rect id="sr-vb-stem" x="-3.5" y="-60" width="7" height="52" fill="#cbd5e1"/>
+              <rect x="12" y="-50" width="44" height="22" rx="4" fill="#064e3b" stroke="#10b981" stroke-width="1.3"/>
+              <text id="sr-svg-vb-ma" x="34" y="-36" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="9.5" font-weight="bold">4.0mA</text>
+
+              <!-- Clickable SOV-B on P&ID -->
+              <g id="sr-svg-sovb-grp" class="svg-clickable">
+                <line x1="56" y1="-39" x2="72" y2="-39" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect id="sr-svg-sovb-rect" x="72" y="-54" width="68" height="30" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.6"/>
+                <text x="106" y="-42" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="8.5" font-weight="bold">SOV-B</text>
+                <text id="sr-svg-sovb-txt" x="106" y="-30" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10" font-weight="bold">ON</text>
+              </g>
+
+              <polygon id="sr-vb-left" points="-26,-16 0,0 -26,16" fill="#0f172a" stroke="#10b981" stroke-width="2.2"/>
+              <polygon id="sr-vb-right" points="26,-16 0,0 26,16" fill="#0f172a" stroke="#10b981" stroke-width="2.2"/>
+              <circle cx="0" cy="0" r="5" fill="#10b981"/>
+              <rect x="-130" y="-66" width="90" height="42" rx="6" fill="#0f172a" stroke="#10b981" stroke-width="1.2"/>
+              <text id="sr-svg-vb-name" x="-85" y="-49" text-anchor="middle" fill="#10b981" font-family="sans-serif" font-size="11" font-weight="bold">Valve B (Main)</text>
+              <text id="sr-svg-vb-pct" x="-85" y="-32" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="12" font-weight="bold">0.0%</text>
+            </g>
+
+            <!-- VALVE A (PILOT) -->
+            <g transform="translate(410, 326)">
+              <path id="sr-va-act" d="M -24 -56 C -24 -70, 24 -70, 24 -56 L 24 -46 L -24 -46 Z" fill="url(#srActGrad)" stroke="#f59e0b" stroke-width="1.8"/>
+              <rect id="sr-va-stem" x="-2.5" y="-46" width="5" height="38" fill="#cbd5e1"/>
+              <rect x="10" y="-38" width="44" height="20" rx="4" fill="#451a03" stroke="#f59e0b" stroke-width="1.2"/>
+              <text id="sr-svg-va-ma" x="32" y="-25" text-anchor="middle" fill="#fcd34d" font-family="monospace" font-size="9.5" font-weight="bold">4.0mA</text>
+
+              <!-- Clickable SOV-A on P&ID -->
+              <g id="sr-svg-sova-grp" class="svg-clickable">
+                <line x1="54" y1="-28" x2="72" y2="-28" stroke="#94a3b8" stroke-width="1.5"/>
+                <rect id="sr-svg-sova-rect" x="72" y="-43" width="68" height="30" rx="6" fill="#064e3b" stroke="#10b981" stroke-width="1.6"/>
+                <text x="106" y="-31" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="8.5" font-weight="bold">SOV-A</text>
+                <text id="sr-svg-sova-txt" x="106" y="-19" text-anchor="middle" fill="#34d399" font-family="monospace" font-size="10" font-weight="bold">ON</text>
+              </g>
+
+              <polygon id="sr-va-left" points="-20,-12 0,0 -20,12" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+              <polygon id="sr-va-right" points="20,-12 0,0 20,12" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+              <circle cx="0" cy="0" r="4" fill="#f59e0b"/>
+              <rect x="-130" y="-46" width="90" height="42" rx="6" fill="#0f172a" stroke="#f59e0b" stroke-width="1.2"/>
+              <text id="sr-svg-va-name" x="-85" y="-29" text-anchor="middle" fill="#f59e0b" font-family="sans-serif" font-size="11" font-weight="bold">Valve A (Pilot)</text>
+              <text id="sr-svg-va-pct" x="-85" y="-12" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="12" font-weight="bold">0.0%</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="sr-flow-grid">
+          <div class="sr-flow-box">
+            <div id="sr-pilot-flow-lbl" style="font-size:10.5px; color:var(--text-muted);">Pilot Bypass Flow</div>
+            <div id="sr-pilot-flow" class="num-ltr" style="font-size:13.5px; font-weight:800; color:var(--accent-amber); margin-top:2px;">0.0 m³/h</div>
+          </div>
+          <div class="sr-flow-box">
+            <div id="sr-main-flow-lbl" style="font-size:10.5px; color:var(--text-muted);">Main Line Flow</div>
+            <div id="sr-main-flow" class="num-ltr" style="font-size:13.5px; font-weight:800; color:var(--accent-emerald); margin-top:2px;">0.0 m³/h</div>
+          </div>
+          <div class="sr-flow-box">
+            <div id="sr-total-flow-lbl" style="font-size:10.5px; color:var(--text-muted);">Total Loop Flow</div>
+            <div id="sr-total-flow" class="num-ltr" style="font-size:13.5px; font-weight:800; color:var(--accent-cyan); margin-top:2px;">0.0 m³/h</div>
+          </div>
+          <div class="sr-flow-box">
+            <div id="sr-eq-ratio-lbl" style="font-size:10.5px; color:var(--text-muted);">Equalization</div>
+            <div id="sr-eq-pct" class="num-ltr" style="font-size:13.5px; font-weight:800; color:var(--text-primary); margin-top:2px;">0%</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bottom Row: Curve + Parameters -->
+    <div class="desktop-grid desktop-grid-bottom">
+
+      <!-- Split-Range Characteristic Curve -->
+      <section class="card">
+        <div class="panel-head" style="flex-wrap:wrap;">
+          <div>
+            <div class="num-ltr" style="font-size:10px; font-weight:800; color:var(--accent-amber);">SPLIT-RANGE CHARACTERISTIC CURVE</div>
+            <div id="sr-curve-title" class="panel-title">Valve Opening vs. Master Faceplate (OP%)</div>
+          </div>
+          <div style="display:flex; gap:10px; font-size:11px; font-weight:700;">
+            <span style="color:var(--accent-amber);">▬ <span id="sr-leg-a">Valve A</span></span>
+            <span style="color:var(--accent-emerald);">▬ <span id="sr-leg-b">Valve B</span></span>
+            <span style="color:var(--accent-cyan);">● <span id="sr-leg-op">OP%</span></span>
+          </div>
+        </div>
+
+        <div class="sr-pid-box" dir="ltr">
+          <svg id="sr-curve-svg" viewBox="0 0 760 275" style="width:100%; height:auto; display:block; cursor:crosshair;">
+            <rect id="sr-chart-pilot-zone" x="70" y="20" width="81.25" height="200" fill="#f59e0b" opacity="0.09"/>
+            <rect id="sr-chart-main-zone" x="151.25" y="20" width="568.75" height="200" fill="#10b981" opacity="0.06"/>
+
+            <g stroke="#1e293b" stroke-width="1">
+              <line x1="70" y1="20" x2="720" y2="20"/>
+              <line x1="70" y1="70" x2="720" y2="70"/>
+              <line x1="70" y1="120" x2="720" y2="120"/>
+              <line x1="70" y1="170" x2="720" y2="170"/>
+              <line x1="70" y1="220" x2="720" y2="220"/>
+              <line x1="70" y1="20" x2="70" y2="220"/>
+              <line x1="232.5" y1="20" x2="232.5" y2="220"/>
+              <line x1="395" y1="20" x2="395" y2="220"/>
+              <line x1="557.5" y1="20" x2="557.5" y2="220"/>
+              <line x1="720" y1="20" x2="720" y2="220"/>
+            </g>
+
+            <line x1="70" y1="20" x2="70" y2="220" stroke="#475569" stroke-width="1.8"/>
+            <line x1="70" y1="220" x2="720" y2="220" stroke="#475569" stroke-width="1.8"/>
+
+            <g fill="#94a3b8" font-family="monospace" font-size="11" text-anchor="end">
+              <text x="62" y="224">0%</text>
+              <text x="62" y="174">25%</text>
+              <text x="62" y="124">50%</text>
+              <text x="62" y="74">75%</text>
+              <text x="62" y="25">100%</text>
+            </g>
+            <text id="sr-chart-y-lbl" x="20" y="122" transform="rotate(-90, 20, 122)" fill="#cbd5e1" font-family="sans-serif" font-size="12" font-weight="bold" text-anchor="middle">Valve Opening %</text>
+
+            <g fill="#94a3b8" font-family="monospace" font-size="11" text-anchor="middle">
+              <text x="70" y="238">0%</text>
+              <text x="232.5" y="238">25%</text>
+              <text x="395" y="238">50%</text>
+              <text x="557.5" y="238">75%</text>
+              <text x="720" y="238">100%</text>
+            </g>
+            <text id="sr-chart-x-lbl" x="395" y="262" fill="#cbd5e1" font-family="sans-serif" font-size="12" font-weight="bold" text-anchor="middle">Master Faceplate Output (Controller OP %)</text>
+
+            <line id="sr-chart-split-line" x1="151.25" y1="20" x2="151.25" y2="220" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5,4"/>
+            <text id="sr-chart-split-text" x="158" y="36" fill="#fbbf24" font-family="sans-serif" font-size="11" font-weight="bold">Equalization Point (12.5%)</text>
+
+            <polyline id="sr-curve-a" points="70,220 151.25,20 720,20" fill="none" stroke="#f59e0b" stroke-width="3.2" stroke-linejoin="round"/>
+            <polyline id="sr-curve-b" points="70,220 151.25,220 720,20" fill="none" stroke="#10b981" stroke-width="3.2" stroke-linejoin="round"/>
+
+            <line id="sr-cursor-line" x1="70" y1="20" x2="70" y2="220" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3,3"/>
+            <circle id="sr-cursor-a" cx="70" cy="220" r="6" fill="#f59e0b" stroke="#ffffff" stroke-width="2"/>
+            <circle id="sr-cursor-b" cx="70" cy="220" r="6" fill="#10b981" stroke="#ffffff" stroke-width="2"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Engineering Parameters & Sequence Summary -->
+      <section class="card">
+        <div class="panel-head">
+          <div>
+            <div class="num-ltr" style="font-size:10px; font-weight:800; color:var(--text-muted);">ENGINEERING PARAMETERS</div>
+            <div id="sr-params-title" class="panel-title">Loop Parameters &amp; Sequence Logic</div>
+          </div>
+          <button type="button" id="sr-reset-btn" class="sr-btn" style="height:28px; padding:0 10px; font-size:11px;">Reset</button>
+        </div>
+
+        <div class="stack">
+          <div class="sr-param-row">
+            <div>
+              <label for="sr-split-input" id="sr-split-in-lbl" style="font-size:12px; font-weight:800; color:var(--accent-amber); display:block;">Split-Range Point (%)</label>
+              <span id="sr-split-in-hint" style="font-size:10.5px; color:var(--text-muted);">Default design setpoint: 12.5%</span>
+            </div>
+            <input type="number" id="sr-split-input" min="5" max="50" step="0.5" value="12.5" class="sr-param-input num-ltr">
+          </div>
+
+          <div class="sr-param-row">
+            <div>
+              <label for="sr-p1-input" id="sr-p1-in-lbl" style="font-size:12px; font-weight:800; color:var(--accent-cyan); display:block;">Upstream Supply P1 (bar)</label>
+              <span id="sr-p1-in-hint" style="font-size:10.5px; color:var(--text-muted);">Inlet header pressure before valves</span>
+            </div>
+            <input type="number" id="sr-p1-input" min="1" max="100" step="1" value="25" class="sr-param-input num-ltr">
+          </div>
+
+          <div class="sr-step-card">
+            <div id="sr-step1-title" style="font-weight:800; color:var(--accent-amber); margin-bottom:2px;">1. Pilot Ramp Phase (0% → 12.5% OP):</div>
+            <div id="sr-step1-desc" style="color:var(--text-secondary);">Valve A (Pilot) ramps linearly from 0% to 100% to build downstream pressure P2 while Valve B stays closed.</div>
+          </div>
+          <div class="sr-step-card">
+            <div id="sr-step2-title" style="font-weight:800; color:var(--accent-cyan); margin-bottom:2px;">2. Pressure Equalization &amp; Interlock:</div>
+            <div id="sr-step2-desc" style="color:var(--text-secondary);">Valve A must reach 100% (ΔP ≈ 0 bar) to permit Main Valve B opening. If SOV-A is OFF, High-ΔP blocks Valve B.</div>
+          </div>
+          <div class="sr-step-card">
+            <div id="sr-step3-title" style="font-weight:800; color:var(--accent-emerald); margin-bottom:2px;">3. Main Valve Control (12.5% → 100% OP):</div>
+            <div id="sr-step3-desc" style="color:var(--text-secondary);">Valve B (Main) strokes across 0% to 100% when SOV-B is ON and pressure is equalized.</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    const I18N = {
+      en: {
+        langBtn: 'عربي',
+        hdrTitle: 'Split-Range Control',
+        srPhaseLabel: 'Active Operation Phase',
+        srFpTitle: 'Master Controller Faceplate',
+        srOpLabel: 'Master Output Signal (Controller OP)',
+        srInputLabel: 'Set:',
+        srSliderLabel: 'Manual Faceplate OP Adjustment:',
+        srPresetsLabel: 'Quick Test Presets:',
+        srAutoBtn: 'Auto',
+        srPauseBtn: 'Pause',
+        srVaTitle: 'Valve A (Pilot)',
+        srVbTitle: 'Valve B (Main)',
+        srOpenLbl: 'Opening',
+        srSigLbl: 'Signal',
+        srSovALbl: 'Solenoid SOV-A',
+        srSovBLbl: 'Solenoid SOV-B',
+        srInterlockTag: '⚠ HIGH ΔP BLOCK — Equalization Required',
+        srPidTitle: 'Interactive P&ID Process Mimic Diagram',
+        srUpstreamSvg: 'Upstream Header',
+        srDownstreamSvg: 'Downstream Header',
+        srPilotFlowLbl: 'Pilot Bypass Flow',
+        srMainFlowLbl: 'Main Line Flow',
+        srTotalFlowLbl: 'Total Loop Flow',
+        srEqRatioLbl: 'Equalization',
+        srCurveTitle: 'Valve Opening vs. Master Faceplate (OP%)',
+        srLegA: 'Valve A',
+        srLegB: 'Valve B',
+        srLegOp: 'OP%',
+        srChartY: 'Valve Opening %',
+        srChartX: 'Master Faceplate Output (Controller OP %)',
+        srChartSplit: (s) => `Equalization Point (${s}%)`,
+        srParamsTitle: 'Loop Parameters & Sequence Logic',
+        srResetBtn: 'Reset',
+        srSplitInLbl: 'Split-Range Point (%)',
+        srSplitInHint: 'Default design setpoint: 12.5%',
+        srP1InLbl: 'Upstream Supply P1 (bar)',
+        srP1InHint: 'Inlet header pressure before valves',
+        srStep1Title: (s) => `1. Pilot Ramp Phase (0% → ${s}% OP):`,
+        srStep1Desc: 'Valve A (Pilot) ramps linearly from 0% to 100% to build downstream pressure P2 while Valve B stays closed.',
+        srStep2Title: (s) => `2. Pressure Equalization & Interlock (${s}% OP):`,
+        srStep2Desc: 'Valve A must reach 100% (ΔP ≈ 0 bar) to permit Main Valve B opening. If SOV-A is OFF, High-ΔP blocks Valve B.',
+        srStep3Title: (s) => `3. Main Valve Control (${s}% → 100% OP):`,
+        srStep3Desc: 'Valve B (Main) strokes across 0% to 100% when SOV-B is ON and pressure is equalized.',
+        srClosedTitle: 'System Fully Closed (0% OP)',
+        srClosedDesc: 'Controller output at 0% — Both Pilot Valve A and Main Valve B are fully closed; ΔP is at maximum.',
+        srSovAOffTitle: 'Pilot Blocked (SOV-A OFF) — High-ΔP Interlock Active',
+        srSovAOffDesc: (dp) => `SOV-A is OFF — Pilot Valve A cannot open and ΔP remains ${dp} bar. Main Valve B is interlocked closed regardless of OP%.`,
+        srSovBOffTitle: 'Main Valve Tripped (SOV-B OFF)',
+        srSovBOffDesc: 'Pressure is equalized via Pilot Valve A (100%), but Main Valve B is held closed at 0% because SOV-B is OFF.',
+        srPilotTitle: (s) => `Phase 1: Pilot Opening & Pressurization (0% – ${s}%)`,
+        srPilotDesc: (vA) => `Valve A (Pilot) is ${vA}% open to build downstream pressure P2 while Valve B stays closed.`,
+        srEqTitle: (s) => `Equalization Milestone Reached (${s}% OP)`,
+        srEqDesc: 'Valve A is 100% open and P2 equals P1 (ΔP = 0 bar). Main Valve B is balanced and ready to open.',
+        srMainTitle: (s) => `Phase 2: Main Valve Control (${s}% – 100% OP)`,
+        srMainDesc: (vB) => `Pressure equalized & Valve A at 100%. Main Valve B is modulating at ${vB}% across its stroke.`,
+        srEqDone: 'Pressure Equalized (ΔP = 0.0 bar)',
+        srEqClosed: (dp) => `Pressure Not Equalized (ΔP = ${dp} bar)`,
+        srEqProg: (dp) => `Equalizing Pressure (ΔP = ${dp} bar)`
+      },
+      ar: {
+        langBtn: 'EN',
+        hdrTitle: 'محاكاة Split-Range Control',
+        srPhaseLabel: 'مرحلة التشغيل الحالية',
+        srFpTitle: 'الـ Faceplate الأساسي للتحكم',
+        srOpLabel: 'إشارة الخرج الرئيسية (Controller OP)',
+        srInputLabel: 'إدخال:',
+        srSliderLabel: 'تحريك إشارة الـ Faceplate يدوياً:',
+        srPresetsLabel: 'نقاط اختبار سريعة (Presets):',
+        srAutoBtn: 'تلقائي',
+        srPauseBtn: 'إيقاف',
+        srVaTitle: 'بلف A (Pilot)',
+        srVbTitle: 'بلف B (Main)',
+        srOpenLbl: 'نسبة الفتح',
+        srSigLbl: 'الإشارة',
+        srSovALbl: 'سولونويد SOV-A',
+        srSovBLbl: 'سولونويد SOV-B',
+        srInterlockTag: '⚠ منع فتح الرئيسي (High ΔP) — يلزم معادلة الضغط',
+        srPidTitle: 'المخطط التفاعلي للدائرة (P&ID)',
+        srUpstreamSvg: 'خط الدخول (Upstream)',
+        srDownstreamSvg: 'خط الخروج (Downstream)',
+        srPilotFlowLbl: 'تدفق البايلوت',
+        srMainFlowLbl: 'تدفق الرئيسي',
+        srTotalFlowLbl: 'التدفق الكلي',
+        srEqRatioLbl: 'معادلة الضغط',
+        srCurveTitle: 'منحنى استجابة البلفين مقابل OP%',
+        srLegA: 'بلف A',
+        srLegB: 'بلف B',
+        srLegOp: 'OP%',
+        srChartY: 'نسبة فتح البلف %',
+        srChartX: 'إشارة الـ Faceplate الرئيسية (Controller OP %)',
+        srChartSplit: (s) => `نقطة معادلة الضغط (${s}%)`,
+        srParamsTitle: 'معاملات الدائرة وتسلسل التشغيل',
+        srResetBtn: 'افتراضي',
+        srSplitInLbl: 'نقطة تقسيم الرينج (Split Point %)',
+        srSplitInHint: 'الافتراضي حسب التصميم: 12.5%',
+        srP1InLbl: 'ضغط الدخول الأساسي P1 (bar)',
+        srP1InHint: 'الضغط قبل البلوف (Upstream)',
+        srStep1Title: (s) => `1. مرحلة البايلوت (0% → ${s}% OP):`,
+        srStep1Desc: 'يفتح بلف A (Pilot) من 0% إلى 100% لرفع الضغط الخلفي P2 تدريجياً بينما يظل البلف الرئيسي B مغلقاً.',
+        srStep2Title: (s) => `2. معادلة الضغط والإنترلوك (عند ${s}% OP):`,
+        srStep2Desc: 'لا يسمح بفتح الرئيسي B إلا بعد وصول البايلوت 100% (ΔP ≈ 0). عند فصل SOV-A يمنع فرق الضغط العالي فتح الرئيسي.',
+        srStep3Title: (s) => `3. فتح البلف الرئيسي (${s}% → 100% OP):`,
+        srStep3Desc: 'يبدأ بلف B (Main) في الفتح من 0% إلى 100% بشرط تشغيل SOV-B ومعادلة الضغط بالكامل.',
+        srClosedTitle: 'وضع الإغلاق الكامل (System Closed)',
+        srClosedDesc: 'إشارة التحكم 0% — كلا البلفين (Pilot A و Main B) في وضع الإغلاق التام وفرق الضغط ΔP عند أقصى قيمة.',
+        srSovAOffTitle: 'البايلوت مغلق (SOV-A OFF) — إنترلوك فرق الضغط العالي مفعل',
+        srSovAOffDesc: (dp) => `سولونويد SOV-A مفصول — البايلوت مغلق وفرق الضغط ΔP = ${dp} bar. البلف الرئيسي ممنوع من الفتح مهما زادت إشارة OP%.`,
+        srSovBOffTitle: 'البلف الرئيسي مفصول (SOV-B OFF)',
+        srSovBOffDesc: 'تمت معادلة الضغط وبلف البايلوت مفتوح 100%، لكن البلف الرئيسي B مغلق عند 0% بسبب فصل سولونويد SOV-B.',
+        srPilotTitle: (s) => `مرحلة فتح البايلوت وبناء الضغط (0% – ${s}%)`,
+        srPilotDesc: (vA) => `بلف A (Pilot) مفتوح بنسبة ${vA}% لرفع الضغط الخلفي P2 تدريجياً بينما بلف B مغلق.`,
+        srEqTitle: (s) => `نقطة معادلة الضغط الكاملة (${s}% OP)`,
+        srEqDesc: 'وصل بلف A إلى 100% وتساوى الضغط P2 مع P1 (ΔP = 0 bar). النظام جاهز لفتح البلف الرئيسي بأمان.',
+        srMainTitle: (s) => `مرحلة تشغيل البلف الرئيسي (${s}% – 100% OP)`,
+        srMainDesc: (vB) => `تمت معادلة الضغط وبلف A مفتوح 100%. الآن بلف B (Main) يفتح بنسبة ${vB}%.`,
+        srEqDone: 'تمت معادلة الضغط (ΔP = 0.0 bar)',
+        srEqClosed: (dp) => `فرق الضغط غير متعادل (ΔP = ${dp} bar)`,
+        srEqProg: (dp) => `جاري معادلة الضغط (ΔP = ${dp} bar)`
+      }
+    };
+
+    const srState = {
+      lang: 'en',
+      theme: 'dark',
+      op: 0.0,
+      splitPoint: 12.5,
+      p1: 25.0,
+      sovA: true,
+      sovB: true,
+      autoSweep: false,
+      sweepDir: 1,
+      particles: [],
+      isDraggingChart: false
+    };
+
+    const setText = (id, text) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+
+    function srCalc(op, split, p1, sovA, sovB) {
+      const safeSplit = Math.max(1, Math.min(90, split));
+      const clampedOp = Math.max(0, Math.min(100, op));
+
+      const cmdValveAPct = clampedOp <= safeSplit ? (clampedOp / safeSplit) * 100 : 100;
+      const cmdValveBPct = clampedOp <= safeSplit ? 0 : ((clampedOp - safeSplit) / (100 - safeSplit)) * 100;
+
+      const masterMa = 4 + (clampedOp / 100) * 16;
+      const valveAMa = 4 + (cmdValveAPct / 100) * 16;
+      const valveBMa = 4 + (cmdValveBPct / 100) * 16;
+
+      // Actual Pilot Valve A opening
+      const valveAPct = sovA ? cmdValveAPct : 0;
+
+      // Downstream pressure builds ONLY when Pilot Valve A actually opens
+      const eqRatio = valveAPct / 100;
+      const p2 = p1 * eqRatio;
+      const dp = Math.max(0, p1 - p2);
+      const isEqualized = dp <= 0.05;
+
+      // High-ΔP Interlock blocks Main Valve B if pressure is not equalized
+      const dpBlocked = cmdValveBPct > 0.05 && !isEqualized;
+      const sovBBlocked = cmdValveBPct > 0.05 && isEqualized && !sovB;
+
+      // Actual Main Valve B opening
+      const valveBPct = (sovB && isEqualized) ? cmdValveBPct : 0;
+
+      const pilotFlow = (valveAPct / 100) * 15.0;
+      const mainFlow = (valveBPct / 100) * 185.0;
+
+      return {
+        op: clampedOp,
+        valveAPct,
+        valveBPct,
+        masterMa,
+        valveAMa,
+        valveBMa,
+        eqRatio,
+        p2,
+        dp,
+        isEqualized,
+        dpBlocked,
+        sovBBlocked,
+        pilotFlow,
+        mainFlow,
+        totalFlow: pilotFlow + mainFlow
+      };
+    }
+
+    function srUpdateLimitSwitches(zscId, zsoId, pct) {
+      const zscEl = document.getElementById(zscId);
+      const zsoEl = document.getElementById(zsoId);
+      if (zscEl) zscEl.className = pct <= 0.5 ? 'sr-zs-pill zsc-on' : 'sr-zs-pill';
+      if (zsoEl) zsoEl.className = pct >= 99.5 ? 'sr-zs-pill zso-on' : 'sr-zs-pill';
+    }
+
+    function srUpdateCurve(op, split, data) {
+      const xStart = 70, xEnd = 720, yZero = 220, yFull = 20;
+      const width = xEnd - xStart, height = yZero - yFull;
+      const splitX = xStart + (split / 100) * width;
+
+      document.getElementById('sr-chart-pilot-zone').setAttribute('width', Math.max(0, splitX - xStart));
+      document.getElementById('sr-chart-main-zone').setAttribute('x', splitX);
+      document.getElementById('sr-chart-main-zone').setAttribute('width', Math.max(0, xEnd - splitX));
+      document.getElementById('sr-chart-split-line').setAttribute('x1', splitX);
+      document.getElementById('sr-chart-split-line').setAttribute('x2', splitX);
+
+      const splitText = document.getElementById('sr-chart-split-text');
+      splitText.setAttribute('x', Math.min(splitX + 8, 560));
+      splitText.textContent = I18N[srState.lang].srChartSplit(split);
+
+      document.getElementById('sr-curve-a').setAttribute('points', `${xStart},${yZero} ${splitX},${yFull} ${xEnd},${yFull}`);
+      document.getElementById('sr-curve-b').setAttribute('points', `${xStart},${yZero} ${splitX},${yZero} ${xEnd},${yFull}`);
+
+      const curX = xStart + (op / 100) * width;
+      const curYA = yZero - (data.valveAPct / 100) * height;
+      const curYB = yZero - (data.valveBPct / 100) * height;
+
+      document.getElementById('sr-cursor-line').setAttribute('x1', curX);
+      document.getElementById('sr-cursor-line').setAttribute('x2', curX);
+      document.getElementById('sr-cursor-a').setAttribute('cx', curX);
+      document.getElementById('sr-cursor-a').setAttribute('cy', curYA);
+      document.getElementById('sr-cursor-b').setAttribute('cx', curX);
+      document.getElementById('sr-cursor-b').setAttribute('cy', curYB);
+    }
+
+    function applyLangAndTheme() {
+      const t = I18N[srState.lang];
+      document.documentElement.lang = srState.lang;
+      document.documentElement.dir = srState.lang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.setAttribute('data-theme', srState.theme);
+      document.getElementById('icon-sun').classList.toggle('hidden', srState.theme !== 'dark');
+      document.getElementById('icon-moon').classList.toggle('hidden', srState.theme === 'dark');
+
+      setText('btn-lang-toggle', t.langBtn);
+      setText('hdr-title', t.hdrTitle);
+      setText('sr-phase-label', t.srPhaseLabel);
+      setText('sr-fp-title', t.srFpTitle);
+      setText('sr-op-label', t.srOpLabel);
+      setText('sr-input-label', t.srInputLabel);
+      setText('sr-slider-label', t.srSliderLabel);
+      setText('sr-presets-label', t.srPresetsLabel);
+      setText('sr-sweep-text', srState.autoSweep ? t.srPauseBtn : t.srAutoBtn);
+      setText('sr-va-title', t.srVaTitle);
+      setText('sr-vb-title', t.srVbTitle);
+      setText('sr-va-open-lbl', t.srOpenLbl);
+      setText('sr-vb-open-lbl', t.srOpenLbl);
+      setText('sr-va-sig-lbl', t.srSigLbl);
+      setText('sr-vb-sig-lbl', t.srSigLbl);
+      setText('sr-sova-lbl', t.srSovALbl);
+      setText('sr-sovb-lbl', t.srSovBLbl);
+      setText('sr-vb-interlock-tag', t.srInterlockTag);
+      setText('sr-pid-title', t.srPidTitle);
+      setText('sr-svg-upstream-lbl', t.srUpstreamSvg);
+      setText('sr-svg-downstream-lbl', t.srDownstreamSvg);
+      setText('sr-svg-va-name', t.srVaTitle);
+      setText('sr-svg-vb-name', t.srVbTitle);
+      setText('sr-pilot-flow-lbl', t.srPilotFlowLbl);
+      setText('sr-main-flow-lbl', t.srMainFlowLbl);
+      setText('sr-total-flow-lbl', t.srTotalFlowLbl);
+      setText('sr-eq-ratio-lbl', t.srEqRatioLbl);
+      setText('sr-curve-title', t.srCurveTitle);
+      setText('sr-leg-a', t.srLegA);
+      setText('sr-leg-b', t.srLegB);
+      setText('sr-leg-op', t.srLegOp);
+      setText('sr-chart-y-lbl', t.srChartY);
+      setText('sr-chart-x-lbl', t.srChartX);
+      setText('sr-params-title', t.srParamsTitle);
+      setText('sr-reset-btn', t.srResetBtn);
+      setText('sr-split-in-lbl', t.srSplitInLbl);
+      setText('sr-split-in-hint', t.srSplitInHint);
+      setText('sr-p1-in-lbl', t.srP1InLbl);
+      setText('sr-p1-in-hint', t.srP1InHint);
+      setText('sr-step1-desc', t.srStep1Desc);
+      setText('sr-step2-desc', t.srStep2Desc);
+      setText('sr-step3-desc', t.srStep3Desc);
+
+      srUpdate();
+    }
+
+    function updateSolenoidUI(isOn, btnId, ledId, svgRectId, svgTxtId) {
+      const btn = document.getElementById(btnId);
+      const led = document.getElementById(ledId);
+      const rect = document.getElementById(svgRectId);
+      const txt = document.getElementById(svgTxtId);
+
+      if (btn) {
+        btn.textContent = isOn ? 'ON' : 'OFF';
+        btn.classList.toggle('off', !isOn);
+      }
+      if (led) led.classList.toggle('off', !isOn);
+      if (rect) {
+        rect.setAttribute('fill', isOn ? '#064e3b' : '#4c0519');
+        rect.setAttribute('stroke', isOn ? '#10b981' : '#f43f5e');
+      }
+      if (txt) {
+        txt.textContent = isOn ? 'ON' : 'OFF';
+        txt.setAttribute('fill', isOn ? '#34d399' : '#fb7185');
+      }
+    }
+
+    function srUpdate() {
+      const t = I18N[srState.lang];
+      const op = Math.max(0, Math.min(100, srState.op));
+      const split = srState.splitPoint;
+      const p1 = srState.p1;
+      const data = srCalc(op, split, p1, srState.sovA, srState.sovB);
+
+      setText('sr-op-big', op.toFixed(1));
+      setText('sr-raw-ma', `${data.masterMa.toFixed(2)} mA`);
+      setText('sr-bar-split-lbl', `${split}% (Equalize)`);
+      setText('sr-preset-half', `${+(split / 2).toFixed(2)}%`);
+      setText('sr-preset-split', `${split}%`);
+
+      const slider = document.getElementById('sr-op-slider');
+      if (document.activeElement !== slider) slider.value = op.toFixed(1);
+      const numIn = document.getElementById('sr-op-num');
+      if (document.activeElement !== numIn) numIn.value = op.toFixed(1);
+
+      const bar = document.getElementById('sr-op-bar');
+      bar.style.width = `${op}%`;
+      bar.classList.toggle('blocked', data.dpBlocked || (!srState.sovA && op > 0.05));
+      bar.classList.toggle('main-active', op >= split && !data.dpBlocked && srState.sovB);
+      document.getElementById('sr-split-marker').style.left = `${split}%`;
+
+      setText('sr-va-pct', `${data.valveAPct.toFixed(1)}%`);
+      setText('sr-va-ma', `${data.valveAMa.toFixed(2)} mA`);
+      setText('sr-vb-pct', `${data.valveBPct.toFixed(1)}%`);
+      setText('sr-vb-ma', `${data.valveBMa.toFixed(2)} mA`);
+
+      srUpdateLimitSwitches('sr-zsc-a', 'sr-zso-a', data.valveAPct);
+      srUpdateLimitSwitches('sr-zsc-b', 'sr-zso-b', data.valveBPct);
+
+      updateSolenoidUI(srState.sovA, 'sr-sova-btn', 'sr-sova-led', 'sr-svg-sova-rect', 'sr-svg-sova-txt');
+      updateSolenoidUI(srState.sovB, 'sr-sovb-btn', 'sr-sovb-led', 'sr-svg-sovb-rect', 'sr-svg-sovb-txt');
+
+      const cardA = document.getElementById('sr-card-a');
+      const cardB = document.getElementById('sr-card-b');
+      cardA.classList.toggle('active-a', srState.sovA && data.valveAPct > 0 && op <= split);
+      cardA.classList.toggle('tripped', !srState.sovA);
+      cardB.classList.toggle('active-b', srState.sovB && data.valveBPct > 0);
+      cardB.classList.toggle('tripped', !srState.sovB || data.dpBlocked);
+
+      // High-ΔP Interlock visual indicators
+      document.getElementById('sr-vb-interlock-tag').classList.toggle('hidden', !data.dpBlocked);
+      document.getElementById('sr-svg-dp-block-badge').classList.toggle('hidden', !data.dpBlocked);
+      const ilLine = document.getElementById('sr-svg-interlock-line');
+      ilLine.setAttribute('stroke', data.dpBlocked ? '#f43f5e' : (data.isEqualized ? '#10b981' : '#475569'));
+      ilLine.setAttribute('stroke-width', data.dpBlocked ? '2.4' : '1.6');
+
+      // Phase banner
+      const eqBadge = document.getElementById('sr-eq-badge');
+      if (!srState.sovA && op > 0.05) {
+        setText('sr-phase-icon', '⛔');
+        setText('sr-phase-title', t.srSovAOffTitle);
+        setText('sr-phase-desc', t.srSovAOffDesc(data.dp.toFixed(1)));
+        setText('sr-eq-text', t.srEqClosed(data.dp.toFixed(1)));
+        eqBadge.className = 'sr-eq-badge';
+      } else if (op <= 0.05) {
+        setText('sr-phase-icon', '🔒');
+        setText('sr-phase-title', t.srClosedTitle);
+        setText('sr-phase-desc', t.srClosedDesc);
+        setText('sr-eq-text', t.srEqClosed(data.dp.toFixed(1)));
+        eqBadge.className = 'sr-eq-badge';
+      } else if (op < split - 0.05) {
+        setText('sr-phase-icon', '🟡');
+        setText('sr-phase-title', t.srPilotTitle(split));
+        setText('sr-phase-desc', t.srPilotDesc(data.valveAPct.toFixed(1)));
+        setText('sr-eq-text', t.srEqProg(data.dp.toFixed(1)));
+        eqBadge.className = 'sr-eq-badge amber';
+      } else if (data.sovBBlocked) {
+        setText('sr-phase-icon', '🛑');
+        setText('sr-phase-title', t.srSovBOffTitle);
+        setText('sr-phase-desc', t.srSovBOffDesc);
+        setText('sr-eq-text', t.srEqDone);
+        eqBadge.className = 'sr-eq-badge emerald';
+      } else if (Math.abs(op - split) <= 0.15) {
+        setText('sr-phase-icon', '⚖️');
+        setText('sr-phase-title', t.srEqTitle(split));
+        setText('sr-phase-desc', t.srEqDesc);
+        setText('sr-eq-text', t.srEqDone);
+        eqBadge.className = 'sr-eq-badge emerald';
+      } else {
+        setText('sr-phase-icon', '🟢');
+        setText('sr-phase-title', t.srMainTitle(split));
+        setText('sr-phase-desc', t.srMainDesc(data.valveBPct.toFixed(1)));
+        setText('sr-eq-text', t.srEqDone);
+        eqBadge.className = 'sr-eq-badge emerald';
+      }
+
+      setText('sr-p1-top', `${p1.toFixed(1)} bar`);
+      setText('sr-p2-top', `${data.p2.toFixed(1)} bar`);
+      setText('sr-dp-top', `${data.dp.toFixed(1)} bar`);
+      setText('sr-pilot-flow', `${data.pilotFlow.toFixed(1)} m³/h`);
+      setText('sr-main-flow', `${data.mainFlow.toFixed(1)} m³/h`);
+      setText('sr-total-flow', `${data.totalFlow.toFixed(1)} m³/h`);
+      setText('sr-eq-pct', `${(data.eqRatio * 100).toFixed(0)}%`);
+
+      document.getElementById('sr-dp-top-box').className = data.isEqualized ? 'pill-badge emerald' : 'pill-badge rose';
+
+      setText('sr-svg-master-op', `OP: ${op.toFixed(1)}%`);
+      setText('sr-svg-p1-val', p1.toFixed(1));
+      setText('sr-svg-p2-val', data.p2.toFixed(1));
+      setText('sr-svg-dp-val', `${data.dp.toFixed(1)} bar`);
+      setText('sr-svg-va-pct', `${data.valveAPct.toFixed(1)}%`);
+      setText('sr-svg-va-ma', `${data.valveAMa.toFixed(1)}mA`);
+      setText('sr-svg-vb-pct', `${data.valveBPct.toFixed(1)}%`);
+      setText('sr-svg-vb-ma', `${data.valveBMa.toFixed(1)}mA`);
+
+      document.getElementById('sr-svg-dp-box').setAttribute('stroke', data.isEqualized ? '#10b981' : '#f43f5e');
+      document.getElementById('sr-svg-dp-val').setAttribute('fill', data.isEqualized ? '#34d399' : '#fb7185');
+      document.getElementById('sr-va-stem').setAttribute('y', (-46 - (data.valveAPct / 100) * 10).toFixed(1));
+      document.getElementById('sr-vb-stem').setAttribute('y', (-60 - (data.valveBPct / 100) * 14).toFixed(1));
+
+      const aFill = data.valveAPct > 0.5 ? '#f59e0b' : '#0f172a';
+      document.getElementById('sr-va-left').setAttribute('fill', aFill);
+      document.getElementById('sr-va-right').setAttribute('fill', aFill);
+      const bFill = data.valveBPct > 0.5 ? '#10b981' : '#0f172a';
+      document.getElementById('sr-vb-left').setAttribute('fill', bFill);
+      document.getElementById('sr-vb-right').setAttribute('fill', bFill);
+
+      document.getElementById('sr-va-act').setAttribute('stroke', srState.sovA ? '#f59e0b' : '#f43f5e');
+      document.getElementById('sr-vb-act').setAttribute('stroke', (srState.sovB && !data.dpBlocked) ? '#10b981' : '#f43f5e');
+
+      const outOp = (0.1 + data.eqRatio * 0.55).toFixed(2);
+      document.getElementById('sr-down-fluid').setAttribute('opacity', outOp);
+      document.getElementById('sr-down-manifold-fluid').setAttribute('opacity', outOp);
+      document.getElementById('sr-main-down-fluid').setAttribute('opacity', outOp);
+      document.getElementById('sr-pilot-down-fluid').setAttribute('opacity', (0.1 + (data.valveAPct / 100) * 0.55).toFixed(2));
+
+      setText('sr-step1-title', t.srStep1Title(split));
+      setText('sr-step2-title', t.srStep2Title(split));
+      setText('sr-step3-title', t.srStep3Title(split));
+
+      srUpdateCurve(op, split, data);
+    }
+
+    function srStopAuto() {
+      srState.autoSweep = false;
+      const badge = document.getElementById('sr-mode-badge');
+      badge.textContent = 'MAN';
+      badge.className = 'pill-badge cyan num-ltr';
+      setText('sr-sweep-icon', '▶');
+      setText('sr-sweep-text', I18N[srState.lang].srAutoBtn);
+      document.getElementById('sr-auto-btn').className = 'sr-btn primary';
+    }
+
+    function srToggleAuto() {
+      if (srState.autoSweep) {
+        srStopAuto();
+      } else {
+        srState.autoSweep = true;
+        const badge = document.getElementById('sr-mode-badge');
+        badge.textContent = 'AUTO';
+        badge.className = 'pill-badge num-ltr';
+        setText('sr-sweep-icon', '⏸');
+        setText('sr-sweep-text', I18N[srState.lang].srPauseBtn);
+        document.getElementById('sr-auto-btn').className = 'sr-btn running';
+      }
+    }
+
+    function srSetOP(val) {
+      srStopAuto();
+      srState.op = Math.max(0, Math.min(100, parseFloat(val) || 0));
+      srUpdate();
+    }
+
+    function srStepOP(delta) {
+      srStopAuto();
+      srState.op = Math.max(0, Math.min(100, +(srState.op + delta).toFixed(2)));
+      srUpdate();
+    }
+
+    function toggleSovA() {
+      srState.sovA = !srState.sovA;
+      srUpdate();
+    }
+
+    function toggleSovB() {
+      srState.sovB = !srState.sovB;
+      srUpdate();
+    }
+
+    function srHandleCurvePointer(clientX) {
+      const svg = document.getElementById('sr-curve-svg');
+      const rect = svg.getBoundingClientRect();
+      const svgX = ((clientX - rect.left) / rect.width) * 760;
+      srSetOP(((svgX - 70) / (720 - 70)) * 100);
+    }
+
+    function srInitParticles() {
+      const group = document.getElementById('sr-flow-particles');
+      group.innerHTML = '';
+      srState.particles = [];
+      const svgNS = 'http://www.w3.org/2000/svg';
+
+      for (let i = 0; i < 9; i++) {
+        const c = document.createElementNS(svgNS, 'circle');
+        c.setAttribute('r', '3.2');
+        c.setAttribute('fill', '#fbbf24');
+        c.setAttribute('opacity', '0');
+        group.appendChild(c);
+        srState.particles.push({ type: 'pilot', progress: i / 9, el: c });
+      }
+      for (let i = 0; i < 12; i++) {
+        const c = document.createElementNS(svgNS, 'circle');
+        c.setAttribute('r', '4.2');
+        c.setAttribute('fill', '#34d399');
+        c.setAttribute('opacity', '0');
+        group.appendChild(c);
+        srState.particles.push({ type: 'main', progress: i / 12, el: c });
+      }
+    }
+
+    let lastFrame = performance.now();
+    function animateLoop(now) {
+      const dt = Math.min(0.1, (now - lastFrame) / 1000);
+      lastFrame = now;
+
+      if (srState.autoSweep) {
+        const speed = srState.op <= srState.splitPoint + 1 ? 5.5 : 14.0;
+        srState.op += srState.sweepDir * speed * dt;
+        if (srState.op >= 100) { srState.op = 100; srState.sweepDir = -1; }
+        else if (srState.op <= 0) { srState.op = 0; srState.sweepDir = 1; }
+        srUpdate();
+      }
+
+      const data = srCalc(srState.op, srState.splitPoint, srState.p1, srState.sovA, srState.sovB);
+      srState.particles.forEach(p => {
+        if (p.type === 'pilot') {
+          if (data.valveAPct <= 0.5) {
+            p.el.setAttribute('opacity', '0');
+          } else {
+            p.progress = (p.progress + (0.22 + (data.valveAPct / 100) * 0.65) * dt) % 1;
+            p.el.setAttribute('cx', (198 + p.progress * 435).toFixed(1));
+            p.el.setAttribute('cy', '326');
+            p.el.setAttribute('opacity', '0.9');
+          }
+        } else {
+          if (data.valveBPct <= 0.5) {
+            p.el.setAttribute('opacity', '0');
+          } else {
+            p.progress = (p.progress + (0.28 + (data.valveBPct / 100) * 0.85) * dt) % 1;
+            p.el.setAttribute('cx', (198 + p.progress * 435).toFixed(1));
+            p.el.setAttribute('cy', '185');
+            p.el.setAttribute('opacity', '0.92');
+          }
+        }
+      });
+
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.onload = function () {
+      document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+        srState.lang = srState.lang === 'en' ? 'ar' : 'en';
+        applyLangAndTheme();
+      });
+      document.getElementById('btn-theme-toggle').addEventListener('click', () => {
+        srState.theme = srState.theme === 'dark' ? 'light' : 'dark';
+        applyLangAndTheme();
+      });
+
+      document.getElementById('sr-op-slider').addEventListener('input', (e) => {
+        srStopAuto();
+        srState.op = parseFloat(e.target.value) || 0;
+        srUpdate();
+      });
+      document.getElementById('sr-op-num').addEventListener('input', (e) => {
+        srStopAuto();
+        const v = parseFloat(e.target.value);
+        if (!Number.isNaN(v)) { srState.op = Math.max(0, Math.min(100, v)); srUpdate(); }
+      });
+
+      document.getElementById('sr-step-m1').addEventListener('click', () => srStepOP(-1));
+      document.getElementById('sr-step-m05').addEventListener('click', () => srStepOP(-0.5));
+      document.getElementById('sr-step-p05').addEventListener('click', () => srStepOP(0.5));
+      document.getElementById('sr-step-p1').addEventListener('click', () => srStepOP(1));
+
+      document.getElementById('sr-preset-0').addEventListener('click', () => srSetOP(0));
+      document.getElementById('sr-preset-half').addEventListener('click', () => srSetOP(srState.splitPoint / 2));
+      document.getElementById('sr-preset-split').addEventListener('click', () => srSetOP(srState.splitPoint));
+      document.getElementById('sr-preset-25').addEventListener('click', () => srSetOP(25));
+      document.getElementById('sr-preset-50').addEventListener('click', () => srSetOP(50));
+      document.getElementById('sr-preset-75').addEventListener('click', () => srSetOP(75));
+      document.getElementById('sr-preset-100').addEventListener('click', () => srSetOP(100));
+      document.getElementById('sr-auto-btn').addEventListener('click', srToggleAuto);
+
+      document.getElementById('sr-sova-btn').addEventListener('click', toggleSovA);
+      document.getElementById('sr-sovb-btn').addEventListener('click', toggleSovB);
+      document.getElementById('sr-svg-sova-grp').addEventListener('click', toggleSovA);
+      document.getElementById('sr-svg-sovb-grp').addEventListener('click', toggleSovB);
+
+      document.getElementById('sr-split-input').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (!Number.isNaN(v) && v >= 5 && v <= 50) { srState.splitPoint = v; srUpdate(); }
+      });
+      document.getElementById('sr-p1-input').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        if (!Number.isNaN(v) && v >= 1 && v <= 100) { srState.p1 = v; srUpdate(); }
+      });
+      document.getElementById('sr-reset-btn').addEventListener('click', () => {
+        srStopAuto();
+        srState.splitPoint = 12.5;
+        srState.p1 = 25.0;
+        srState.op = 0.0;
+        srState.sovA = true;
+        srState.sovB = true;
+        document.getElementById('sr-split-input').value = '12.5';
+        document.getElementById('sr-p1-input').value = '25';
+        srUpdate();
+      });
+
+      const curveSvg = document.getElementById('sr-curve-svg');
+      curveSvg.addEventListener('mousedown', (e) => { srState.isDraggingChart = true; srHandleCurvePointer(e.clientX); });
+      window.addEventListener('mousemove', (e) => { if (srState.isDraggingChart) srHandleCurvePointer(e.clientX); });
+      window.addEventListener('mouseup', () => { srState.isDraggingChart = false; });
+      curveSvg.addEventListener('touchstart', (e) => { if (e.touches.length > 0) { srState.isDraggingChart = true; srHandleCurvePointer(e.touches[0].clientX); } }, { passive: true });
+      curveSvg.addEventListener('touchmove', (e) => { if (srState.isDraggingChart && e.touches.length > 0) srHandleCurvePointer(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener('touchend', () => { srState.isDraggingChart = false; });
+
+      srInitParticles();
+      applyLangAndTheme();
+      lastFrame = performance.now();
+      requestAnimationFrame(animateLoop);
+    };
+
+    // PWA Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
