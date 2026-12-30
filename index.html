@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#070b14">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Split-Range">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
   <title>Split-Range Control | Pilot &amp; Main Valve Simulation</title>
   <style>
     /* ==========================================================================
@@ -125,7 +131,8 @@
       padding: 4px;
     }
     .nav-tab {
-      height: 36px;
+      min-height: 36px;
+      padding: 4px 6px;
       border-radius: 9px;
       border: 1px solid transparent;
       background: transparent;
@@ -136,6 +143,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      text-align: center;
       gap: 6px;
       transition: all 0.15s ease;
     }
@@ -1514,7 +1522,7 @@
         </div>
 
         <div class="sr-pid-box" dir="ltr">
-          <svg id="sr-curve-svg" viewBox="0 0 760 275" style="width:100%; height:auto; display:block; cursor:crosshair;">
+          <svg id="sr-curve-svg" viewBox="0 0 760 275" style="width:100%; height:auto; display:block; cursor:crosshair; touch-action:none;">
             <rect id="sr-chart-pilot-zone" x="70" y="20" width="81.25" height="200" fill="#f59e0b" opacity="0.09"/>
             <rect id="sr-chart-main-zone" x="151.25" y="20" width="568.75" height="200" fill="#10b981" opacity="0.06"/>
 
@@ -1918,7 +1926,7 @@
                 <text id="vp-lbl-seat" x="495" y="355" fill="#22d3ee">SEAT RING</text>
 
                 <!-- Plug Callout -->
-                <line x1="372" y1="478" x2="485" y2="522" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3,2"/>
+                <line id="vp-plug-callout-line" x1="372" y1="392" x2="485" y2="522" stroke="#fbbf24" stroke-width="1.2" stroke-dasharray="3,2"/>
                 <text id="vp-lbl-plug-callout" x="490" y="525" fill="#fbbf24">DIRECT PLUG (ABOVE)</text>
               </g>
             </svg>
@@ -2079,7 +2087,7 @@
                 <rect x="15" y="16" width="26" height="18" rx="3" fill="#334155" stroke="#64748b"/>
                 <rect x="21" y="6" width="14" height="10" rx="2" fill="#475569"/>
                 <text x="28" y="53" fill="#e2e8f0" font-size="10" font-weight="700" text-anchor="middle">67CFR</text>
-                <text x="28" y="68" fill="#00e5ff" font-size="10" font-family="JetBrains Mono" font-weight="700" text-anchor="middle" id="dvcSvgRegBar">3.5b</text>
+                <text x="28" y="68" fill="#00e5ff" font-size="10" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" id="dvcSvgRegBar">3.5b</text>
               </g>
 
               <!-- Direct Supply Pipe: 67CFR -> DVC6200 Supply Port -->
@@ -2111,19 +2119,19 @@
 
                 <rect x="10" y="30" width="102" height="46" rx="6" fill="#132238" stroke="#334155"/>
                 <text x="61" y="45" fill="#94a3b8" font-size="8.5" text-anchor="middle">4-20 mA + HART</text>
-                <text x="61" y="65" fill="#facc15" font-size="13" font-family="JetBrains Mono" font-weight="700" text-anchor="middle" id="dvcSvgPwbMa">12.0 mA</text>
+                <text x="61" y="65" fill="#facc15" font-size="13" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" id="dvcSvgPwbMa">12.0 mA</text>
 
                 <rect x="124" y="30" width="104" height="46" rx="6" fill="#132238" stroke="#334155"/>
                 <text x="176" y="45" fill="#94a3b8" font-size="8.5" text-anchor="middle">TARGET TRAVEL</text>
-                <text x="176" y="65" fill="#38bdf8" font-size="13" font-family="JetBrains Mono" font-weight="700" text-anchor="middle" id="dvcSvgPwbSp">50.0%</text>
+                <text x="176" y="65" fill="#38bdf8" font-size="13" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" id="dvcSvgPwbSp">50.0%</text>
 
                 <rect x="10" y="86" width="102" height="54" rx="6" fill="#132238" stroke="#f59e0b" stroke-opacity="0.5"/>
                 <text x="61" y="102" fill="#fbbf24" font-size="8.5" font-weight="700" text-anchor="middle">I/P DRIVE SIGNAL</text>
-                <text x="61" y="124" fill="#ffb300" font-size="14" font-family="JetBrains Mono" font-weight="800" text-anchor="middle" id="dvcSvgPwbDrive">34.3%</text>
+                <text x="61" y="124" fill="#ffb300" font-size="14" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="800" text-anchor="middle" id="dvcSvgPwbDrive">34.3%</text>
 
                 <rect x="124" y="86" width="104" height="54" rx="6" fill="#132238" stroke="#10b981" stroke-opacity="0.5"/>
                 <text x="176" y="102" fill="#34d399" font-size="8.5" font-weight="700" text-anchor="middle">HALL FEEDBACK</text>
-                <text x="176" y="124" fill="#10b981" font-size="14" font-family="JetBrains Mono" font-weight="800" text-anchor="middle" id="dvcSvgPwbTravel">50.0%</text>
+                <text x="176" y="124" fill="#10b981" font-size="14" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="800" text-anchor="middle" id="dvcSvgPwbTravel">50.0%</text>
               </g>
 
               <!-- Wire: PWB -> I/P Coil -->
@@ -2184,8 +2192,8 @@
                 <!-- Live I/P Pilot Readout -->
                 <rect x="16" y="138" width="206" height="98" rx="8" fill="#080e1a" stroke="#334155"/>
                 <text x="119" y="158" fill="#94a3b8" font-size="9.5" text-anchor="middle">I/P OUTPUT PILOT PRESSURE</text>
-                <text x="119" y="185" fill="#ffb300" font-size="18" font-family="JetBrains Mono" font-weight="800" text-anchor="middle" id="dvcSvgIpPilotBar">0.48 bar</text>
-                <text x="119" y="205" fill="#94a3b8" font-size="10" font-family="JetBrains Mono" text-anchor="middle" id="dvcSvgIpPilotPsi">(7.0 psi)</text>
+                <text x="119" y="185" fill="#ffb300" font-size="18" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="800" text-anchor="middle" id="dvcSvgIpPilotBar">0.48 bar</text>
+                <text x="119" y="205" fill="#94a3b8" font-size="10" font-family="JetBrains Mono, ui-monospace, monospace" text-anchor="middle" id="dvcSvgIpPilotPsi">(7.0 psi)</text>
                 <text x="119" y="224" fill="#64748b" font-size="9" text-anchor="middle" id="dvcSvgFlapperGap">Nozzle Gap: Modulating</text>
 
                 <!-- Output Port to Relay -->
@@ -2202,14 +2210,14 @@
                 <!-- MLFB Hall Sensor -->
                 <rect x="14" y="34" width="84" height="30" rx="5" fill="#1e293b" stroke="#facc15" stroke-width="1.2"/>
                 <text x="56" y="47" fill="#fde047" font-size="8.5" font-weight="700" text-anchor="middle">MLFB SENSOR</text>
-                <text x="56" y="59" fill="#94a3b8" font-size="8" font-family="JetBrains Mono" text-anchor="middle" id="dvcSvgMlfbVal">0.00</text>
+                <text x="56" y="59" fill="#94a3b8" font-size="8" font-family="JetBrains Mono, ui-monospace, monospace" text-anchor="middle" id="dvcSvgMlfbVal">0.00</text>
                 <path d="M14 49 H-14" stroke="#facc15" stroke-width="2" class="elec-flow-slow" id="dvcWireMlfb"/>
 
                 <!-- Crossover Adjustment Disc (Visible in Relay A) -->
                 <g id="dvcRelayACrossoverDisc" class="hidden" transform="translate(14, 178)">
                   <rect x="0" y="0" width="66" height="44" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="1.2"/>
                   <text x="33" y="15" fill="#fcd34d" font-size="7.5" font-weight="800" text-anchor="middle">CROSSOVER</text>
-                  <text x="33" y="27" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono" font-weight="700" text-anchor="middle">60% SUP</text>
+                  <text x="33" y="27" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle">60% SUP</text>
                   <text x="33" y="38" fill="#94a3b8" font-size="7" text-anchor="middle">Adj. Disc</text>
                 </g>
 
@@ -2236,7 +2244,7 @@
                   <rect x="70" y="24" width="24" height="10" rx="2" fill="#ef4444" id="dvcPlugAExhaust"/>
                   <text x="82" y="45" fill="#fca5a5" font-size="8" text-anchor="middle">EXH</text>
 
-                  <text x="62" y="72" fill="#e2e8f0" font-size="9.5" font-family="JetBrains Mono" font-weight="700" text-anchor="middle" id="dvcChamberAState">BALANCED</text>
+                  <text x="62" y="72" fill="#e2e8f0" font-size="9.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" id="dvcChamberAState">BALANCED</text>
 
                   <g id="dvcChamberAPlugged" class="hidden">
                     <rect x="0" y="0" width="124" height="122" rx="8" fill="#080e1a" fill-opacity="0.88"/>
@@ -2256,7 +2264,7 @@
                   <rect x="70" y="88" width="24" height="10" rx="2" fill="#ef4444" id="dvcPlugBExhaust"/>
                   <text x="82" y="112" fill="#fca5a5" font-size="8" text-anchor="middle">EXH</text>
 
-                  <text x="62" y="72" fill="#e2e8f0" font-size="9.5" font-family="JetBrains Mono" font-weight="700" text-anchor="middle" id="dvcChamberBState">BALANCED</text>
+                  <text x="62" y="72" fill="#e2e8f0" font-size="9.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" id="dvcChamberBState">BALANCED</text>
 
                   <g id="dvcChamberBPlugged">
                     <rect x="0" y="0" width="124" height="122" rx="8" fill="#080e1a" fill-opacity="0.88"/>
@@ -2285,7 +2293,7 @@
                   <text x="0" y="-20" fill="#10b981" font-size="9" font-weight="800" text-anchor="middle">OUT A</text>
                   <line x1="0" y1="0" x2="0" y2="-28" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" id="dvcNeedleA" transform="rotate(-72)"/>
                   <circle cx="0" cy="0" r="4" fill="#e2e8f0"/>
-                  <text x="0" y="22" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono" font-weight="700" text-anchor="middle" id="dvcGaugeAVal">1.20b</text>
+                  <text x="0" y="22" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" id="dvcGaugeAVal">1.20b</text>
                   <g id="dvcGaugeAVentScreen" class="hidden">
                     <circle cx="0" cy="0" r="40" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
                     <circle cx="0" cy="0" r="24" fill="#0f172a" stroke="#94a3b8" stroke-dasharray="3 3"/>
@@ -2300,7 +2308,7 @@
                   <text x="0" y="-20" fill="#00e5ff" font-size="9" font-weight="800" text-anchor="middle">SUPPLY</text>
                   <line x1="0" y1="0" x2="0" y2="-28" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" id="dvcNeedleSup" transform="rotate(20)"/>
                   <circle cx="0" cy="0" r="4" fill="#e2e8f0"/>
-                  <text x="0" y="22" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono" font-weight="700" text-anchor="middle" id="dvcGaugeSupVal">3.50b</text>
+                  <text x="0" y="22" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" id="dvcGaugeSupVal">3.50b</text>
                 </g>
 
                 <!-- BOTTOM: PORT B -->
@@ -2309,7 +2317,7 @@
                   <text x="0" y="-20" fill="#c084fc" font-size="9" font-weight="800" text-anchor="middle">OUT B</text>
                   <line x1="0" y1="0" x2="0" y2="-28" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round" id="dvcNeedleB" transform="rotate(-120)"/>
                   <circle cx="0" cy="0" r="4" fill="#e2e8f0"/>
-                  <text x="0" y="22" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono" font-weight="700" text-anchor="middle" id="dvcGaugeBVal">0.00b</text>
+                  <text x="0" y="22" fill="#e2e8f0" font-size="11" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle" id="dvcGaugeBVal">0.00b</text>
                   <g id="dvcGaugeBVentScreen">
                     <circle cx="0" cy="0" r="40" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
                     <circle cx="0" cy="0" r="24" fill="#0f172a" stroke="#94a3b8" stroke-dasharray="3 3"/>
@@ -2350,14 +2358,14 @@
 
               <!-- Top State Banner -->
               <rect x="836" y="52" width="252" height="28" rx="7" fill="#10b981" fill-opacity="0.16" stroke="#10b981" stroke-width="1.2" id="dvcSovBannerBox"/>
-              <text x="962" y="70" fill="#34d399" font-size="11" font-family="JetBrains Mono" font-weight="800" text-anchor="middle" id="dvcSovBannerText">ENERGIZED (24V DC) — 1 ↔ 2 OPEN</text>
+              <text x="962" y="70" fill="#34d399" font-size="11" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="800" text-anchor="middle" id="dvcSovBannerText">ENERGIZED (24V DC) — 1 ↔ 2 OPEN</text>
 
               <!-- 3A. SOLENOID COIL (TOP) -->
               <g id="dvcSovCoilAssembly">
                 <rect x="914" y="92" width="96" height="44" rx="7" fill="#132238" stroke="#10b981" stroke-width="2.2" id="dvcSovCoilBox"/>
                 <circle cx="998" cy="103" r="4.5" fill="#10b981" id="dvcSovCoilLed"/>
                 <text x="958" y="110" fill="#ffffff" font-size="10" font-weight="800" text-anchor="middle">24V COIL</text>
-                <text x="958" y="126" fill="#10b981" font-size="9.5" font-family="JetBrains Mono" font-weight="800" text-anchor="middle" id="dvcSvgSovState">ENERGIZED</text>
+                <text x="958" y="126" fill="#10b981" font-size="9.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="800" text-anchor="middle" id="dvcSvgSovState">ENERGIZED</text>
                 <rect x="948" y="136" width="28" height="14" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
               </g>
 
@@ -2437,9 +2445,9 @@
                 <line x1="106" y1="84" x2="106" y2="68" stroke="#94a3b8" stroke-width="2"/>
                 <line x1="99" y1="68" x2="113" y2="68" stroke="#94a3b8" stroke-width="2.2"/>
                 <text x="90" y="29" fill="#34d399" font-size="8" font-weight="800" text-anchor="middle" id="dvcIsoLblOn">24V ON (ACTIVE)</text>
-                <text x="74" y="96" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono" font-weight="700" text-anchor="middle">1</text>
-                <text x="106" y="96" fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono" font-weight="700" text-anchor="middle">3</text>
-                <text x="64" y="45" fill="#e2e8f0" font-size="8" font-family="JetBrains Mono" font-weight="700">2</text>
+                <text x="74" y="96" fill="#e2e8f0" font-size="8.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle">1</text>
+                <text x="106" y="96" fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle">3</text>
+                <text x="64" y="45" fill="#e2e8f0" font-size="8" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700">2</text>
 
                 <rect x="126" y="34" width="72" height="50" fill="#0f172a" fill-opacity="0.7" stroke="#475569" stroke-width="1.5" id="dvcIsoBoxOff"/>
                 <line x1="146" y1="84" x2="146" y2="68" stroke="#f59e0b" stroke-width="2"/>
@@ -2447,9 +2455,9 @@
                 <line x1="146" y1="34" x2="175" y2="79" stroke="#ef4444" stroke-width="2.2" id="dvcIsoArrow23"/>
                 <polygon points="178,83 170,79 177,74" fill="#ef4444" id="dvcIsoArrow23Head"/>
                 <text x="162" y="29" fill="#64748b" font-size="8" font-weight="800" text-anchor="middle" id="dvcIsoLblOff">0V OFF</text>
-                <text x="146" y="96" fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono" font-weight="700" text-anchor="middle">1</text>
-                <text x="178" y="96" fill="#fca5a5" font-size="8.5" font-family="JetBrains Mono" font-weight="700" text-anchor="middle">3</text>
-                <text x="135" y="45" fill="#94a3b8" font-size="8" font-family="JetBrains Mono" font-weight="700">2</text>
+                <text x="146" y="96" fill="#94a3b8" font-size="8.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle">1</text>
+                <text x="178" y="96" fill="#fca5a5" font-size="8.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700" text-anchor="middle">3</text>
+                <text x="135" y="45" fill="#94a3b8" font-size="8" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="700">2</text>
 
                 <path d="M198 59 L204 51 L210 67 L216 51 L222 67 L228 51 L234 59" fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" id="dvcIsoSpringPath"/>
               </g>
@@ -2460,18 +2468,18 @@
                 <text x="126" y="18" fill="#94a3b8" font-size="9" font-weight="800" text-anchor="middle">LIVE 3/2 PORT ROUTING MATRIX</text>
 
                 <rect x="10" y="26" width="232" height="24" rx="5" fill="#10b981" fill-opacity="0.14" stroke="#10b981" stroke-opacity="0.5" id="dvcSovRow1Bg"/>
-                <text x="20" y="41.5" fill="#34d399" font-size="9.5" font-family="JetBrains Mono" font-weight="800" id="dvcSovRow1Text">● 1 ↔ 2 : OPEN (POS → ACT)</text>
+                <text x="20" y="41.5" fill="#34d399" font-size="9.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="800" id="dvcSovRow1Text">● 1 ↔ 2 : OPEN (POS → ACT)</text>
 
                 <rect x="10" y="55" width="232" height="24" rx="5" fill="#1e293b" fill-opacity="0.6" stroke="#475569" stroke-opacity="0.6" id="dvcSovRow2Bg"/>
-                <text x="20" y="70.5" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono" font-weight="800" id="dvcSovRow2Text">✕ 3 (EXH): BLOCKED / CLOSED</text>
+                <text x="20" y="70.5" fill="#94a3b8" font-size="9.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="800" id="dvcSovRow2Text">✕ 3 (EXH): BLOCKED / CLOSED</text>
 
                 <line x1="12" y1="88" x2="240" y2="88" stroke="#1e293b" stroke-width="1"/>
                 <text x="68" y="102" fill="#94a3b8" font-size="8" font-weight="700" text-anchor="middle">PORT 1 (POS IN)</text>
-                <text x="68" y="116" fill="#10b981" font-size="11.5" font-family="JetBrains Mono" font-weight="800" text-anchor="middle" id="dvcSvgSovP1">1.20 bar</text>
+                <text x="68" y="116" fill="#10b981" font-size="11.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="800" text-anchor="middle" id="dvcSvgSovP1">1.20 bar</text>
 
                 <line x1="126" y1="92" x2="126" y2="118" stroke="#1e293b" stroke-width="1"/>
                 <text x="184" y="102" fill="#94a3b8" font-size="8" font-weight="700" text-anchor="middle">PORT 2 (ACT OUT)</text>
-                <text x="184" y="116" fill="#10b981" font-size="11.5" font-family="JetBrains Mono" font-weight="800" text-anchor="middle" id="dvcSvgSovP2">1.20 bar</text>
+                <text x="184" y="116" fill="#10b981" font-size="11.5" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="800" text-anchor="middle" id="dvcSvgSovP2">1.20 bar</text>
               </g>
             </g>
 
@@ -2541,7 +2549,7 @@
               <!-- Live Valve Travel Badge -->
               <rect x="1175" y="582" width="150" height="44" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
               <text x="1250" y="599" fill="#94a3b8" font-size="9" font-weight="700" text-anchor="middle">ACTUAL VALVE TRAVEL</text>
-              <text x="1250" y="619" fill="#10b981" font-size="16" font-family="JetBrains Mono" font-weight="800" text-anchor="middle" id="dvcSvgValvePct">50.0%</text>
+              <text x="1250" y="619" fill="#10b981" font-size="16" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="800" text-anchor="middle" id="dvcSvgValvePct">50.0%</text>
             </g>
 
             <!-- ANIMATED AIR & PROCESS FLOW PARTICLES -->
@@ -2749,7 +2757,7 @@
             </div>
           </div>
           <div class="dvc-trend-box">
-            <canvas id="dvcTrendCanvas" style="width:100%;height:100%;display:block;"></canvas>
+            <canvas id="dvcTrendCanvas" style="position:absolute;inset:0;width:100%;height:100%;display:block;"></canvas>
           </div>
         </div>
 
@@ -2793,6 +2801,7 @@
         srChartY: 'Valve Opening %',
         srChartX: 'Master Faceplate Output (Controller OP %)',
         srChartSplit: (s) => `Equalization Point (${s}%)`,
+        srBarSplitLbl: (s) => `${s}% (Equalize)`,
         srParamsTitle: 'Loop Parameters & Sequence Logic',
         srResetBtn: 'Reset',
         srSplitInLbl: 'Split-Range Point (%)',
@@ -2878,6 +2887,14 @@
         vpThPlug: 'Plug Type (Trim)',
         vpThAction: 'Air Action',
         vpThFail: 'Fail-Safe Mode',
+        vpR1Act: 'Direct Actuator (Top Air)',
+        vpR1Plug: 'Direct Plug (PDTC — Above Seat)',
+        vpR2Act: 'Direct Actuator (Top Air)',
+        vpR2Plug: 'Reverse Plug (PDTO — Below Seat)',
+        vpR3Act: 'Reverse Actuator (Bottom Air)',
+        vpR3Plug: 'Direct Plug (PDTC — Above Seat)',
+        vpR4Act: 'Reverse Actuator (Bottom Air)',
+        vpR4Plug: 'Reverse Plug (PDTO — Below Seat)',
         vpFieldNote: 'Field Engineering Tip: Combining a Direct Actuator (Top Air) with a Reverse Plug (PDTO) achieves Fail-Close (FC) action without needing a bottom stem seal inside the actuator casing—making maintenance easier and preventing air leaks.'
       },
       ar: {
@@ -2911,6 +2928,7 @@
         srChartY: 'نسبة فتح البلف %',
         srChartX: 'إشارة الـ Faceplate الرئيسية (Controller OP %)',
         srChartSplit: (s) => `نقطة معادلة الضغط (${s}%)`,
+        srBarSplitLbl: (s) => `${s}% (معادلة الضغط)`,
         srParamsTitle: 'معاملات الدائرة وتسلسل التشغيل',
         srResetBtn: 'افتراضي',
         srSplitInLbl: 'نقطة تقسيم الرينج (Split Point %)',
@@ -2996,6 +3014,14 @@
         vpThPlug: 'نوع البلاج (Plug)',
         vpThAction: 'تأثير الهواء',
         vpThFail: 'وضع الأمان (Fail-Safe)',
+        vpR1Act: 'مشغل عادي (هواء من الأعلى)',
+        vpR1Plug: 'بلاج عادي (PDTC — أعلى السيت)',
+        vpR2Act: 'مشغل عادي (هواء من الأعلى)',
+        vpR2Plug: 'بلاج معكوس (PDTO — أسفل السيت)',
+        vpR3Act: 'مشغل معكوس (هواء من الأسفل)',
+        vpR3Plug: 'بلاج عادي (PDTC — أعلى السيت)',
+        vpR4Act: 'مشغل معكوس (هواء من الأسفل)',
+        vpR4Plug: 'بلاج معكوس (PDTO — أسفل السيت)',
         vpFieldNote: 'ملاحظة هندسية من الموقع: استخدام مشغل عادي (هواء من الأعلى) مع Reverse Plug يعطيك Fail-Close (FC) بدون الحاجة لـ O-ring/Seal على العمود أسفل الـ Actuator، مما يسهل الصيانة ويمنع تسريب الهواء.'
       }
     };
@@ -3062,9 +3088,10 @@
       const valveAMa = 4 + (valveAPct / 100) * 16;
       const valveBMa = 4 + (valveBPct / 100) * 16;
 
-      // Flows use actual valve positions
-      const pilotFlow = (valveAPct / 100) * 15.0;
-      const mainFlow = (valveBPct / 100) * 185.0;
+      // Flows scale with upstream supply pressure P1 (0 bar -> 0 flow; 25 bar -> nominal 15 / 185 m³/h)
+      const pFactor = Math.sqrt(Math.max(0, p1) / 25.0);
+      const pilotFlow = (valveAPct / 100) * 15.0 * pFactor;
+      const mainFlow = (valveBPct / 100) * 185.0 * pFactor;
 
       return {
         op: clampedOp,
@@ -3206,6 +3233,14 @@
       setText('vp-th-plug', t.vpThPlug);
       setText('vp-th-action', t.vpThAction);
       setText('vp-th-fail', t.vpThFail);
+      setText('vp-r1-act', t.vpR1Act);
+      setText('vp-r1-plug', t.vpR1Plug);
+      setText('vp-r2-act', t.vpR2Act);
+      setText('vp-r2-plug', t.vpR2Plug);
+      setText('vp-r3-act', t.vpR3Act);
+      setText('vp-r3-plug', t.vpR3Plug);
+      setText('vp-r4-act', t.vpR4Act);
+      setText('vp-r4-plug', t.vpR4Plug);
       setText('vp-field-note', t.vpFieldNote);
 
       srUpdate();
@@ -3251,7 +3286,7 @@
 
       setText('sr-op-big', op.toFixed(1));
       setText('sr-raw-ma', `${data.masterMa.toFixed(2)} mA`);
-      setText('sr-bar-split-lbl', `${split}% (Equalize)`);
+      setText('sr-bar-split-lbl', t.srBarSplitLbl(split));
       setText('sr-preset-half', `${+(split / 2).toFixed(2)}%`);
       setText('sr-preset-split', `${split}%`);
 
@@ -3359,13 +3394,13 @@
         setText('sr-phase-desc', t.srClosedDesc);
         setText('sr-eq-text', t.srEqClosed(data.dp.toFixed(1)));
         eqBadge.className = 'sr-eq-badge';
-      } else if (op < split - 0.05) {
+      } else if (op < split && !isEq) {
         setText('sr-phase-icon', '🟡');
         setText('sr-phase-title', t.srPilotTitle(split));
         setText('sr-phase-desc', t.srPilotDesc(data.valveAPct.toFixed(1)));
         setText('sr-eq-text', t.srEqProg(data.dp.toFixed(1)));
         eqBadge.className = 'sr-eq-badge amber';
-      } else if (Math.abs(op - split) <= 0.15) {
+      } else if (isEq && op <= split + 0.15) {
         setText('sr-phase-icon', '⚖️');
         setText('sr-phase-title', t.srEqTitle(split));
         setText('sr-phase-desc', t.srEqDesc);
@@ -3450,8 +3485,9 @@
     }
 
     function vpGetPhysics() {
-      const airRatio = vpState.airFail ? 0 : Math.max(0, Math.min(1, vpState.signal / 100));
-      const ma = vpState.airFail ? 4.0 : 4.0 + airRatio * 16.0;
+      const sigRatio = Math.max(0, Math.min(1, vpState.signal / 100));
+      const airRatio = vpState.airFail ? 0 : sigRatio;
+      const ma = 4.0 + sigRatio * 16.0;
       const psi = vpState.airFail ? 0.0 : 3.0 + airRatio * 12.0;
       const bar = vpState.airFail ? 0.0 : 0.20 + airRatio * 0.80;
       const targetStemDown = vpState.actuatorType === 'direct' ? airRatio : (1 - airRatio);
@@ -3462,7 +3498,7 @@
       const valveOpenPct = isDirectPlug
         ? (1 - vpState.currentStemDown) * 100
         : vpState.currentStemDown * 100;
-      return { airRatio, ma, psi, bar, targetStemDown, isATC, isFailOpen, valveOpenPct };
+      return { sigRatio, airRatio, ma, psi, bar, targetStemDown, isATC, isFailOpen, valveOpenPct };
     }
 
     function buildSpringPath(cx, yTop, yBottom, coils, halfW) {
@@ -3515,8 +3551,8 @@
         setText('vp-banner-desc', t[descKey]);
       }
 
-      // Digital readouts
-      setText('vp-sig-big', vpState.airFail ? '0.0' : vpState.signal.toFixed(1));
+      // Digital readouts (DCS 4-20 mA electrical signal remains intact on pneumatic Air Fail)
+      setText('vp-sig-big', vpState.signal.toFixed(1));
       setText('vp-ma-val', `${p.ma.toFixed(2)} mA`);
       setText('vp-psi-val', `${p.psi.toFixed(1)} psi`);
       setText('vp-bar-val', `${p.bar.toFixed(2)} bar`);
@@ -3530,6 +3566,8 @@
       setText('vp-failsafe-val', failTxt);
       setText('vp-svg-plug-pill', isDirectPlug ? t.vpPlugPillDirect : t.vpPlugPillReverse);
       setText('vp-lbl-plug-callout', isDirectPlug ? t.vpPlugCalloutDirect : t.vpPlugCalloutReverse);
+      const plugCalloutLine = document.getElementById('vp-plug-callout-line');
+      if (plugCalloutLine) plugCalloutLine.setAttribute('y1', isDirectPlug ? '392' : '478');
 
       // Show/Hide Direct vs Reverse SVG elements
       document.getElementById('vp-pipe-direct').classList.toggle('hidden', !isDirectAct);
@@ -3722,7 +3760,7 @@
 
     let lastFrame = performance.now();
     function animateLoop(now) {
-      const dt = Math.min(0.1, (now - lastFrame) / 1000);
+      const dt = Math.max(0, Math.min(0.1, (now - lastFrame) / 1000));
       lastFrame = now;
 
       if (srState.autoSweep) {
@@ -3767,6 +3805,9 @@
       const diff = vpPhys.targetStemDown - vpState.currentStemDown;
       if (Math.abs(diff) > 0.001) {
         vpState.currentStemDown += diff * Math.min(1, dt * 8.5);
+        vpRenderAnimationFrame();
+      } else if (diff !== 0) {
+        vpState.currentStemDown = vpPhys.targetStemDown;
         vpRenderAnimationFrame();
       }
       const openRatio = Math.max(0, Math.min(1, vpPhys.valveOpenPct / 100));
@@ -3888,9 +3929,10 @@
       curveSvg.addEventListener('mousedown', (e) => { srState.isDraggingChart = true; srHandleCurvePointer(e.clientX); });
       window.addEventListener('mousemove', (e) => { if (srState.isDraggingChart) srHandleCurvePointer(e.clientX); });
       window.addEventListener('mouseup', () => { srState.isDraggingChart = false; });
-      curveSvg.addEventListener('touchstart', (e) => { if (e.touches.length > 0) { srState.isDraggingChart = true; srHandleCurvePointer(e.touches[0].clientX); } }, { passive: true });
-      curveSvg.addEventListener('touchmove', (e) => { if (srState.isDraggingChart && e.touches.length > 0) srHandleCurvePointer(e.touches[0].clientX); }, { passive: true });
+      curveSvg.addEventListener('touchstart', (e) => { if (e.touches.length > 0) { srState.isDraggingChart = true; srHandleCurvePointer(e.touches[0].clientX); e.preventDefault(); } }, { passive: false });
+      curveSvg.addEventListener('touchmove', (e) => { if (srState.isDraggingChart && e.touches.length > 0) { srHandleCurvePointer(e.touches[0].clientX); e.preventDefault(); } }, { passive: false });
       window.addEventListener('touchend', () => { srState.isDraggingChart = false; });
+      window.addEventListener('touchcancel', () => { srState.isDraggingChart = false; });
 
       srInitParticles();
       vpInitParticles();
@@ -4542,21 +4584,14 @@
             state.travelVel = 0.0;
           }
         } else {
-          if (!state.SOV_ON) {
-            const failTarget = state.actuatorAction === 'ATO' ? 0.0 : 100.0;
-            const v_target = clamp((failTarget - state.travel) * 2.5, -55, 55);
-            state.travelVel += (v_target - state.travelVel) * Math.min(1, dt / 0.08);
-            state.travel = clamp(state.travel + state.travelVel * dt, 0, 100);
-            if ((state.travel <= 0 && state.travelVel < 0) || (state.travel >= 100 && state.travelVel > 0)) {
-              state.travelVel = 0.0;
-            }
-          } else if (state.P_supply < 0.15 && state.P_sov_out < 0.15 && state.P_B < 0.15) {
+          // Double-acting piston (Relay A, no return spring): motion strictly requires pneumatic differential pressure
+          if (state.P_supply < 0.15 && state.P_sov_out < 0.15 && state.P_B < 0.15) {
             state.travelVel = 0.0;
           } else {
             const dP = state.actuatorAction === 'ATO'
               ? (state.P_sov_out - state.P_B)
               : (state.P_B - state.P_sov_out);
-            const v_target = Math.abs(dP) < 0.015 ? 0.0 : dP * 26.0;
+            const v_target = Math.abs(dP) < 0.015 ? 0.0 : clamp(dP * 26.0, -55, 55);
             state.travelVel += (v_target - state.travelVel) * Math.min(1, dt / 0.06);
             state.travel = clamp(state.travel + state.travelVel * dt, 0, 100);
             if ((state.travel <= 0 && state.travelVel < 0) || (state.travel >= 100 && state.travelVel > 0)) {
@@ -4702,8 +4737,16 @@
         }
 
         el.liveStateTag.textContent = tag;
-        el.liveExplanation.innerHTML = lines.join('');
+        const nextExplainHtml = lines.join('');
+        if (nextExplainHtml !== lastExplainHtml) {
+          lastExplainHtml = nextExplainHtml;
+          el.liveExplanation.innerHTML = nextExplainHtml;
+        }
       }
+
+      let lastAlertsHtml = '';
+      let lastExplainHtml = '';
+      let uiDirty = true;
 
       function renderUI() {
         const pSovIn = (state.relayType === 'B') ? state.P_B : state.P_A;
@@ -4949,12 +4992,14 @@
           alerts.push({ text: 'DRIVE SIGNAL ALERT', bg: 'rgba(245,158,11,0.2)', border: 'rgba(245,158,11,0.5)', color: '#fcd34d' });
         }
 
-        if (alerts.length === 0) {
-          el.alertsList.innerHTML = '<span class="font-mono-tech" style="padding:2px 8px;border-radius:4px;font-size:11px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;">No Active Alerts — System Healthy</span>';
-        } else {
-          el.alertsList.innerHTML = alerts.map(a =>
-            `<span class="font-mono-tech" style="padding:2px 8px;border-radius:4px;font-size:11px;background:${a.bg};border:1px solid ${a.border};color:${a.color};">${a.text}</span>`
-          ).join('');
+        const nextAlertsHtml = alerts.length === 0
+          ? '<span class="font-mono-tech" style="padding:2px 8px;border-radius:4px;font-size:11px;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;">No Active Alerts — System Healthy</span>'
+          : alerts.map(a =>
+              `<span class="font-mono-tech" style="padding:2px 8px;border-radius:4px;font-size:11px;background:${a.bg};border:1px solid ${a.border};color:${a.color};">${a.text}</span>`
+            ).join('');
+        if (nextAlertsHtml !== lastAlertsHtml) {
+          lastAlertsHtml = nextAlertsHtml;
+          el.alertsList.innerHTML = nextAlertsHtml;
         }
 
         updateNarrative();
@@ -5014,6 +5059,7 @@
         const canvas = el.trendCanvas;
         if (!canvas || !canvas.parentElement) return;
         const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
         const dpr = window.devicePixelRatio || 1;
         canvas.width = Math.max(200, Math.floor(rect.width * dpr));
         canvas.height = Math.max(150, Math.floor(rect.height * dpr));
@@ -5070,19 +5116,23 @@
         el.btnSovToggle.addEventListener('click', () => {
           state.SOV_ON = !state.SOV_ON;
           updateSovUI();
+          uiDirty = true;
         });
 
         el.btnFaultToggle.addEventListener('click', () => {
           state.mismatchFault = !state.mismatchFault;
           updateFaultUI();
+          uiDirty = true;
         });
 
         el.sliderSupply.addEventListener('input', (e) => {
           state.P_reg = parseFloat(e.target.value);
+          uiDirty = true;
         });
 
         el.sliderMa.addEventListener('input', (e) => {
           state.mA = parseFloat(e.target.value);
+          uiDirty = true;
         });
 
         root.querySelectorAll('.dvc-ma-preset').forEach(btn => {
@@ -5090,25 +5140,32 @@
             const val = parseFloat(btn.dataset.ma);
             state.mA = val;
             el.sliderMa.value = val.toFixed(1);
+            uiDirty = true;
           });
         });
 
         el.btnPowerCut.addEventListener('click', () => {
           state.Power_ON = !state.Power_ON;
           updatePowerUI();
+          uiDirty = true;
         });
 
         el.btnStdBleed.addEventListener('click', () => {
           state.lowBleed = false;
           updateBleedUI();
+          uiDirty = true;
         });
         el.btnLowBleed.addEventListener('click', () => {
           state.lowBleed = true;
           updateBleedUI();
+          uiDirty = true;
         });
 
         root.querySelectorAll('.dvc-relay-btn').forEach(btn => {
-          btn.addEventListener('click', () => setRelayType(btn.dataset.relay));
+          btn.addEventListener('click', () => {
+            setRelayType(btn.dataset.relay);
+            uiDirty = true;
+          });
         });
 
         el.btnATO.addEventListener('click', () => {
@@ -5118,6 +5175,7 @@
           updateTubingAndActuatorGeometry();
           updateZpcLabels();
           bumplessInitialize();
+          uiDirty = true;
         });
 
         el.btnATC.addEventListener('click', () => {
@@ -5127,6 +5185,7 @@
           updateTubingAndActuatorGeometry();
           updateZpcLabels();
           bumplessInitialize();
+          uiDirty = true;
         });
 
         window.addEventListener('resize', resizeTrendCanvas);
@@ -5161,8 +5220,10 @@
                 drawTrendPlot();
               }
             }
+            uiDirty = true;
           }
-          if (!root.classList.contains('hidden')) {
+          if (!root.classList.contains('hidden') && uiDirty) {
+            uiDirty = false;
             renderUI();
           }
         } catch (err) {
@@ -5185,6 +5246,15 @@
         requestAnimationFrame(animate);
       };
     })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('SW registration failed:', err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
